@@ -1,0 +1,178 @@
+\documentclass[conference]{IEEEtran}
+\usepackage[T1]{fontenc}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{amsmath}
+\usepackage{url}
+\usepackage[hidelinks]{hyperref}
+\usepackage{xcolor}
+
+\begin{document}
+
+\title{Replay or Discover? Music Listening Analytics with Spark\\
+\large YZV411E Big Data Analytics -- Progress Report}
+
+\author{
+\IEEEauthorblockN{Mhd Laith Alkurdi}
+\IEEEauthorblockA{150230909}
+\and
+\IEEEauthorblockN{Emircan Sar{\i}}
+\IEEEauthorblockA{150220343}
+\and
+\IEEEauthorblockN{{Adam Tamboura}}
+\IEEEauthorblockA{{912600086}}
+}
+
+\maketitle
+
+\begin{abstract}
+When people listen to music, do they mostly look for new songs or go back to the ones they already
+know? And when they find a new song, do they actually come back to it? We answer these questions with
+351.5 million Last.fm listening events, and we also look at how the computation scales from one machine
+to a Spark cluster. The metrics run in PySpark and DuckDB with identical results on all 351M events,
+and the multi-node runs on Google Cloud Dataproc come next.
+\end{abstract}
+
+\section{What We Have Done}
+
+\subsection{Why this is a big data problem}
+The data is 351.5M rows. Kept in memory as five 64-bit integer columns it needs about 14\,GB, before
+any processing, so a normal machine cannot just load it and run pandas on it. The computation is also
+not a simple scan. To know if a play is the \emph{first} play of a track, we need all plays of the same
+(user, track) pair together and sorted by time. In Spark this means a \emph{shuffle}: rows are moved
+between partitions (or machines) so that equal keys end up in the same place. This is the expensive
+part, so our design and experiments are built around it.
+
+\subsection{Checking the data and reading it in chunks}
+We use the events file of the Culture-Aware Music Recommendation Dataset~\cite{zenodo,tismir}. It has
+351{,}469{,}333 events (user, artist, album, track, Unix timestamp) from 55{,}143 users, between
+February 2005 and September 2014. There are no missing fields and no duplicates. Only one timestamp is
+broken (1970), so we removed it. Countries come from the dataset's user file.
+
+To read the file safely, we split it into byte ranges that end at line breaks. Each range is parsed
+with PyArrow and saved as zstd-compressed Parquet, which shrinks the data from 13.86\,GB to 2.3\,GB.
+Table~\ref{tab:ingest} compares different ways of reading the file on a small 2-vCPU test machine with
+3.9\,GB of RAM. Loading everything at once did not work, and this was expected: the parsed table needs
+about 14\,GB, so both pandas and PyArrow grew to 3.7\,GB and were then killed by the operating system for
+running out of memory. The test environment stopped every command after about three minutes, so the
+whole-file times are estimates. The chunk size hardly changes the speed, but it sets the memory use,
+and two workers are only 1.22$\times$ faster on two cores.
+
+\begin{table}[!b]
+\centering
+\caption{Reading the 13.86\,GB TSV on a 2-vCPU, 3.9\,GB RAM machine (chunked: measured over
+120--150\,s, whole-file time estimated)}
+\label{tab:ingest}
+\setlength{\tabcolsep}{3.5pt}
+\begin{tabular}{@{}lrrr@{}}
+\toprule
+Method & MB/s & Peak RAM & Whole file \\
+\midrule
+pandas, whole file & -- & 3.7 GB & out of memory (161 s) \\
+PyArrow, whole file & -- & 3.7 GB & out of memory (29 s) \\
+Chunks of 100 MB & 32.5 & 0.44 GB & $\approx$407 s \\
+Chunks of 400 MB & 35.0 & 1.37 GB & $\approx$378 s \\
+Chunks of 1000 MB & 34.8 & 3.24 GB & $\approx$379 s \\
+400 MB, 2 parallel workers & 42.6 & 2.73 GB & $\approx$310 s \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{How we measure, and how we know it is right}
+A \emph{discovery} is the first time a listener plays a track. Every later play of that track is a
+\emph{repetition}. We say a discovery is \emph{replayed} if the listener plays the track again within
+seven days. A log does not show a user's whole life, so we need two rules. First, at the start of a
+log every song looks new, so we skip each user's first 30 calendar days (UTC). Second, if the log ends
+right after a discovery, we cannot see the next seven days, so a discovery only counts for the replay
+rate if the user's last event is at least seven days later.
+
+We first wrote the metrics in PySpark. The main trick is to shuffle the data only once, by (user, track). After that, the same partitions are
+used to remove duplicates and to run one window function that gives each play its rank and the time
+of the next play. Rank 1 is a discovery, and the next play tells us if it was replayed.
+
+Then we wrote the same logic again in DuckDB SQL, and we use both engines on purpose. DuckDB is a
+fast SQL engine that runs inside one program on one machine, with no cluster. Spark splits the data
+into partitions and spreads them over many cores or machines, which costs extra overhead but can grow
+past one machine. Having both gives a correctness check and a fair baseline: Spark is only worth it
+if it beats a strong single-machine tool. Both pass a hand-checked 17-row test, and on the full data
+they give exactly the same numbers (all 115 months, all 207 countries, every split).
+
+\subsection{Results on the full data}
+First, how much of listening is new music?
+After the warm-up, 331.2M plays are left, and 25.1\% of them are discoveries, so about one play in
+four is a new track. This share is quite stable over time: it stays between 20.6\% and 26.5\% from 2007
+to 2014 (Fig.~\ref{fig:monthly}).
+
+Second, do new songs stick? Mostly not. Of the 82.26M discoveries with enough follow-up, only 20.5\%
+are played again within seven days, and more than half (52.3\%) are never played again. Who replays
+more? Light listeners (the lowest activity quartile) discover a lot (49.1\% of their plays) but replay
+only 13.1\%, while heavy listeners discover less (21.7\%) and replay more (22.1\%). We see the same
+trade-off between countries: among the 46 countries with at least 100 users, discovery goes from
+18.1\% (Indonesia) to 31.5\% (Belgium), and countries that discover more also replay less (correlation
+$-0.71$). Songs by a completely new artist are also replayed less (17.9\% vs 21.0\%).
+
+\emph{Incomplete histories.} 74\% of users stop listening for more than 30 days at some point (45\%
+for more than 90 days). Does this break our numbers? Not really. The replay rate barely moves with the
+warm-up length (20.8\% with none, 20.5\% for 30--180 days), while discovery falls from 26.6\% to
+23.4\%, because early ``discoveries'' are often old favourites. Discoveries followed by a silent week
+(3.6\%) are rarely replayed, but they are too few to matter much.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{figs/monthly_discovery.pdf}
+\caption{Monthly discovery rate (share of plays that are first plays), all users, 2007--2014,
+months with $\geq$100 users; the partial final month is omitted.}
+\label{fig:monthly}
+\end{figure}
+
+\section{What We Are Doing Now}
+
+\subsection{Single-machine benchmark}
+Before going to a cluster, we want to know how far one machine gets. Fig.~\ref{fig:bench} compares the
+two engines on a 2-vCPU, 7\,GB test machine with 2.5\%, 5\% and 10\% of the users (complete
+histories). We stopped at 10\% because that machine also had the three-minute limit per command and
+DuckDB already went over its 4\,GB memory limit there. Going from one to two Spark threads makes the
+job 1.36$\times$, 1.45$\times$ and 1.58$\times$ faster, so parallelism helps more as data grows.
+Single-thread DuckDB is faster, but its lead shrinks from 3.3$\times$ to 1.9$\times$ and its memory
+grows almost linearly (1.7, 3.1, 5.0\,GB). Repeats differ by up to 12\%.
+
+Does DuckDB's lead last on the full data? To check, we ran both engines once on all the data on a
+laptop (Intel i9-13900H, 16 threads, 15\,GB RAM under WSL2). Spark with a 10\,GB heap finished the core
+workload in 11.3\,min and spilled 26\,GB to disk. DuckDB with a 10\,GB limit needed 37.9\,min, peaked
+at 12.6\,GB and spilled 78\,GB. So once the data does not fit in memory anymore, DuckDB loses its lead.
+The next question is how well Spark scales across several machines.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{figs/bench_local.pdf}
+\caption{Runtime vs.\ input size on one 2-vCPU, 7\,GB machine (median of 2 runs): Spark local mode
+with 1 and 2 threads and single-thread DuckDB.}
+\label{fig:bench}
+\end{figure}
+
+\subsection{Multi-node setup on Google Cloud Dataproc}
+The cluster runs are written as Dataproc workflow templates but not run yet. Within the free trial's
+8 vCPUs we plan one machine with 2 or 4 vCPUs and a master with 2 or 3 two-vCPU workers. Comparing
+4 cores on one vs.\ two machines shows the cost of distribution.
+
+\section{What Is Left}
+\begin{itemize}
+\item \textbf{Laptop reruns:} whole-file reading test; benchmark at 25/50/100\% of users, 1--8 threads.
+\item \textbf{Cluster:} the same sizes on each setup, 3 runs each; speed-up and efficiency.
+\item \textbf{Tuning:} shuffle partitions, AQE and caching on vs.\ off.
+\item \textbf{Analysis:} countries and listener groups in depth; final report.
+\end{itemize}
+\noindent\textbf{Task split.} \textcolor{red}{Name}: ingestion and data quality;
+\textcolor{red}{Name}: Spark metrics, tests and analysis;
+{Adam}: cluster setup and
+benchmarks.
+
+\begin{thebibliography}{1}
+\bibitem{zenodo} E.~Zangerle, ``Culture-Aware Music Recommendation Dataset,'' Zenodo, 2019,
+doi: 10.5281/zenodo.3477842.
+\bibitem{tismir} E.~Zangerle, M.~Pichl, and M.~Schedl, ``User models for culture-aware music
+recommendation: Fusing acoustic and cultural cues,'' \emph{Trans. Int. Soc. Music Inf.
+Retrieval}, vol.~3, no.~1, pp.~1--16, 2020.
+\end{thebibliography}
+
+\end{document}

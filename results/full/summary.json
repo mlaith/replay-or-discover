@@ -1,0 +1,114 @@
+{
+ "users": 54580,
+ "events": 351392270,
+ "warm_plays": 331217004,
+ "discoveries": 82977789,
+ "discovery_rate": 25.05,
+ "months": 115,
+ "monthly_rate_2007_2014": [
+  20.6,
+  26.5
+ ],
+ "eligible": 82258480,
+ "replayed7": 16826972,
+ "replay7_rate": 20.46,
+ "replay7_excl30m_rate": 17.87,
+ "never_replayed": 52.25,
+ "delay_pct": {
+  "1-7d": 7.93,
+  ">30d": 19.45,
+  "30m-1d": 9.94,
+  "<=30m": 2.58,
+  "never": 52.25,
+  "7-30d": 7.85
+ },
+ "groups": {
+  "Q1": {
+   "discovery": 49.07,
+   "replay7": 13.1,
+   "users": 13186
+  },
+  "Q2": {
+   "discovery": 33.73,
+   "replay7": 17.92,
+   "users": 13797
+  },
+  "Q3": {
+   "discovery": 27.33,
+   "replay7": 19.74,
+   "users": 13783
+  },
+  "Q4": {
+   "discovery": 21.67,
+   "replay7": 22.08,
+   "users": 13814
+  }
+ },
+ "group_quantiles": [
+  1233.0,
+  5017.0,
+  8742.0
+ ],
+ "new_artist_share": 18.33,
+ "replay_new_artist": 17.89,
+ "replay_known_artist": 21.03,
+ "warmup": {
+  "0": {
+   "discovery": 26.55,
+   "replay7": 20.81
+  },
+  "30": {
+   "discovery": 25.05,
+   "replay7": 20.46
+  },
+  "90": {
+   "discovery": 24.07,
+   "replay7": 20.47
+  },
+  "180": {
+   "discovery": 23.36,
+   "replay7": 20.46
+  }
+ },
+ "users_gap_gt30": 74.08,
+ "users_gap_gt90": 45.18,
+ "inactive_next_week_share": 3.59,
+ "replay_inactive": 7.24,
+ "replay_active": 20.95,
+ "countries_total": 207,
+ "countries_ge50": 56,
+ "country_low": [
+  [
+   "MY",
+   14.1,
+   58
+  ],
+  [
+   "PH",
+   15.3,
+   66
+  ],
+  [
+   "ID",
+   18.1,
+   475
+  ]
+ ],
+ "country_high": [
+  [
+   "AQ",
+   30.4,
+   61
+  ],
+  [
+   "ES",
+   30.8,
+   1236
+  ],
+  [
+   "BE",
+   31.5,
+   511
+  ]
+ ]
+}

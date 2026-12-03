@@ -1,0 +1,18 @@
+{
+ "chunks": 34,
+ "rows": 351469333,
+ "nulls": 0,
+ "ts_min": 36,
+ "ts_max": 1409615768,
+ "before2005": 1,
+ "after2014": 0,
+ "ingest_s": 542.5,
+ "read_s": 188.8,
+ "peak_rss": 1677,
+ "max_ids": {
+  "user_id": 50900118,
+  "artist_id": 3181446,
+  "album_id": 15956004,
+  "track_id": 32221988
+ }
+}

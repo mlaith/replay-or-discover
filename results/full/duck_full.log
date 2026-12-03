@@ -1,0 +1,24 @@
+{"tag": "duck_full", "rep": 1, "cluster": "laptop16", "engine": "duckdb", "threads": 16, "mem_limit": "10GB", "pct": 100.0, "seconds": 2276.14, "events": 351469332, "discoveries": 82977789, "warm_plays": 331217004, "eligible": 82258480, "replayed7": 16826972, "events_per_s": 154415, "status": "ok", "peak_rss_mb": 12601, "peak_spill_mb": 80229, "ts": 1795978402}
+	Command being timed: "bash code/wsl/run_duckdb.sh --parquet ../data/events/*.parquet --users ../task1/users.parquet --out ../results/full --tag duck_full --threads 16 --mem 10GB --analytics --cluster laptop16"
+	User time (seconds): 6164.56
+	System time (seconds): 2934.54
+	Percent of CPU this job got: 246%
+	Elapsed (wall clock) time (h:mm:ss or m:ss): 1:01:29
+	Average shared text size (kbytes): 0
+	Average unshared data size (kbytes): 0
+	Average stack size (kbytes): 0
+	Average total size (kbytes): 0
+	Maximum resident set size (kbytes): 12908764
+	Average resident set size (kbytes): 0
+	Major (requiring I/O) page faults: 348960
+	Minor (reclaiming a frame) page faults: 28903335
+	Voluntary context switches: 6071995
+	Involuntary context switches: 83226
+	Swaps: 0
+	File system inputs: 519379858
+	File system outputs: 686752472
+	Socket messages sent: 0
+	Socket messages received: 0
+	Signals delivered: 0
+	Page size (bytes): 4096
+	Exit status: 0

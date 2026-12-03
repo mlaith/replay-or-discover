@@ -1,0 +1,1 @@
+{"chunk": 6, "rows": 10666769, "nulls": 0, "ts_min": 1111594708, "ts_max": 1397518252, "ts_before_2005": 0, "ts_after_2014": 0, "max_ids": {"user_id": 49952471, "artist_id": 1234243, "album_id": 5640423, "track_id": 12073521}, "read_s": 5.1, "total_s": 16.21, "peak_rss_mb": 1609}

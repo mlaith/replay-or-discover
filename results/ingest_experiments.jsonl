@@ -1,0 +1,6 @@
+{"chunk_mb": 100, "workers": 1, "start_gb": 0.0, "wall_s": 141.7, "mb": 4600, "rows": 122908029, "mb_per_s": 32.5, "rows_per_s": 867104, "est_full_file_s": 407, "peak_rss_mb_per_worker": [440]}
+{"chunk_mb": 400, "workers": 1, "start_gb": 4.5, "wall_s": 148.6, "mb": 5200, "rows": 138077282, "mb_per_s": 35.0, "rows_per_s": 929188, "est_full_file_s": 378, "peak_rss_mb_per_worker": [1365]}
+{"chunk_mb": 1000, "workers": 1, "start_gb": 9.0, "wall_s": 121.1, "mb": 4219, "rows": 111717294, "mb_per_s": 34.8, "rows_per_s": 922790, "est_full_file_s": 379, "peak_rss_mb_per_worker": [3238]}
+{"chunk_mb": 400, "workers": 2, "start_gb": 1.0, "wall_s": 150.3, "mb": 6400, "rows": 170551534, "mb_per_s": 42.6, "rows_per_s": 1134716, "est_full_file_s": 310, "peak_rss_mb_per_worker": [1366, 1364]}
+{"method": "naive_pandas", "returncode": -9, "seconds": 161.2, "peak_rss_mb": 3686, "total_ram_mb": 3915, "result": "killed by OS (SIGKILL)"}
+{"method": "naive_pyarrow", "returncode": -9, "seconds": 29.1, "peak_rss_mb": 3694, "total_ram_mb": 3915, "result": "killed by OS (SIGKILL)"}

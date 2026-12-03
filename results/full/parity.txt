@@ -1,0 +1,7 @@
+monthly  rows spark= 115 duckdb= 115  identical=True
+replay   rows spark=   1 duckdb=   1  identical=True
+delay    rows spark=   6 duckdb=   6  identical=True
+active   rows spark=   2 duckdb=   2  identical=True
+artist   rows spark=   2 duckdb=   2  identical=True
+country  rows spark= 207 duckdb= 207  identical=True
+ALL IDENTICAL: True

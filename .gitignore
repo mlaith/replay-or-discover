@@ -1,0 +1,36 @@
+# ---- Data: too big for GitHub. Download from Zenodo (see README) and rebuild with code/01_ingest_chunks.py
+*.tsv
+*.parquet
+# ...except the small users/country table (146 KB) that the country analysis needs
+!task1/users.parquet
+
+# ---- Python / test caches
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.ipynb_checkpoints/
+.venv/
+venv/
+
+# ---- Spark output markers (checksums and empty success flags)
+*.crc
+_SUCCESS
+
+# ---- Local-only: old first versions and personal handover notes
+_archive/
+CLAUDE.md
+
+# ---- LaTeX build files (compile on Overleaf)
+report/*.aux
+report/*.log
+report/*.out
+report/*.synctex.gz
+report/*.bbl
+report/*.blg
+
+# ---- OS / editor
+.DS_Store
+Thumbs.db
+desktop.ini
+.vscode/
+.idea/

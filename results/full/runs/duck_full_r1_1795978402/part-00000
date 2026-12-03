@@ -1,0 +1,1 @@
+{"tag": "duck_full", "rep": 1, "cluster": "laptop16", "engine": "duckdb", "threads": 16, "mem_limit": "10GB", "pct": 100.0, "seconds": 2276.14, "events": 351469332, "discoveries": 82977789, "warm_plays": 331217004, "eligible": 82258480, "replayed7": 16826972, "events_per_s": 154415, "status": "ok", "peak_rss_mb": 12601, "peak_spill_mb": 80229, "ts": 1795978402}

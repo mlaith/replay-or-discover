@@ -1,0 +1,22 @@
+{"engine": "spark", "threads": 2, "pct": 2.5, "events": 8842652, "shuffle": 16, "cache": true, "seconds": 77.92, "events_per_s": 113485, "peak_rss_mb": 4096}
+{"engine": "duckdb", "threads": 1, "pct": 2.5, "events": 8842652, "shuffle": 0, "cache": false, "seconds": 9.28, "events_per_s": 953179, "peak_rss_mb": 1218}
+{"engine": "duckdb", "threads": 1, "pct": 5.0, "events": 17474838, "shuffle": 0, "cache": false, "seconds": 16.65, "events_per_s": 1049739, "peak_rss_mb": 2205}
+{"engine": "duckdb", "threads": 1, "pct": 10.0, "events": 35765727, "shuffle": 0, "cache": false, "seconds": 39.21, "events_per_s": 912056, "peak_rss_mb": 4083}
+{"engine": "duckdb", "threads": 1, "pct": 2.5, "events": 8842652, "shuffle": 0, "cache": false, "seconds": 10.08, "events_per_s": 877242, "peak_rss_mb": 1210}
+{"engine": "duckdb", "threads": 1, "pct": 5.0, "events": 17474838, "shuffle": 0, "cache": false, "seconds": 15.71, "events_per_s": 1112381, "peak_rss_mb": 2201}
+{"engine": "duckdb", "threads": 1, "pct": 10.0, "events": 35765727, "shuffle": 0, "cache": false, "seconds": 41.04, "events_per_s": 871413, "peak_rss_mb": 4086}
+{"engine": "duckdb", "threads": 1, "pct": 2.5, "events": 8842652, "shuffle": 0, "cache": false, "seconds": 9.07, "events_per_s": 974566, "peak_rss_mb": 1218}
+{"engine": "duckdb", "threads": 1, "pct": 5.0, "events": 17474838, "shuffle": 0, "cache": false, "seconds": 15.68, "events_per_s": 1114508, "peak_rss_mb": 2206}
+{"engine": "duckdb", "threads": 1, "pct": 10.0, "events": 35765727, "shuffle": 0, "cache": false, "seconds": 40.47, "events_per_s": 883701, "peak_rss_mb": 4082}
+{"engine": "spark", "threads": 1, "pct": 2.5, "events": 8842652, "shuffle": 16, "cache": true, "seconds": 115.07, "events_per_s": 76846, "peak_rss_mb": 3001}
+{"engine": "spark", "threads": 2, "pct": 2.5, "events": 8842652, "shuffle": 16, "cache": true, "seconds": 80.29, "events_per_s": 110136, "peak_rss_mb": 4114}
+{"engine": "spark", "threads": 1, "pct": 5.0, "events": 17474838, "shuffle": 16, "cache": true, "seconds": 195.95, "events_per_s": 89179, "peak_rss_mb": 3062}
+{"engine": "spark", "threads": 2, "pct": 5.0, "events": 17474838, "shuffle": 16, "cache": true, "seconds": 126.5, "events_per_s": 138146, "peak_rss_mb": 4273}
+{"engine": "spark", "threads": 1, "pct": 10.0, "events": 35765727, "shuffle": 16, "cache": true, "seconds": 399.82, "events_per_s": 89455, "peak_rss_mb": 4648}
+{"engine": "spark", "threads": 2, "pct": 10.0, "events": 35765727, "shuffle": 16, "cache": true, "seconds": 264.1, "events_per_s": 135423, "peak_rss_mb": 4696}
+{"engine": "spark", "threads": 2, "pct": 5.0, "events": 17474838, "shuffle": 4, "cache": true, "seconds": 123.12, "events_per_s": 141929, "peak_rss_mb": 4702}
+{"engine": "spark", "threads": 2, "pct": 5.0, "events": 17474838, "shuffle": 200, "cache": true, "seconds": 217.0, "events_per_s": 80530, "peak_rss_mb": 4179}
+{"engine": "spark", "threads": 2, "pct": 5.0, "events": 17474838, "shuffle": 16, "cache": false, "seconds": 251.24, "events_per_s": 69555, "peak_rss_mb": 4705}
+{"engine": "spark", "threads": 2, "pct": 2.5, "events": 8842652, "shuffle": 16, "cache": true, "seconds": 83.45, "events_per_s": 105959, "peak_rss_mb": 4312}
+{"engine": "spark", "threads": 2, "pct": 2.5, "events": 8842652, "shuffle": 16, "cache": true, "seconds": 89.64, "events_per_s": 98643, "peak_rss_mb": 3940}
+DONE
