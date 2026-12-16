@@ -1,0 +1,193 @@
+{
+ "cloud": [
+  {
+   "id": "wf1",
+   "file": "wf1_prepare_C3x2.yaml",
+   "cluster": "C3x2: 1 master + 3 workers (n2-standard-2), 8 vCPU",
+   "est": "~1 h",
+   "state": "done (cluster deleted)",
+   "what": "Download the 13.9 GB dataset from Zenodo straight into Cloud Storage, convert TSV to Parquet with Spark (distributed ingestion), then run the full analytics on all 351M events.",
+   "why": "Puts the data in the cloud once; every later workflow reads this Parquet. Also gives the cluster's full-data analytics time."
+  },
+  {
+   "id": "wf2",
+   "file": "wf2_grid_C3x2.yaml",
+   "cluster": "C3x2: 1 master + 3 workers, 6 executor cores",
+   "est": "~5.5 h (measured: 8/15/24 min per 25/50/100% run)",
+   "state": "done (cluster deleted)",
+   "what": "Core metrics on 25/50/100% of users, 3 repeats each; then tuning: shuffle partitions 16/64/200 with AQE off, and no caching, 3 repeats each.",
+   "why": "Main multi-node scaling result (the feedback asks for it) and the tuning experiments (partitions, shuffle, caching)."
+  },
+  {
+   "id": "wf3",
+   "file": "wf3_grid_C2x2.yaml",
+   "cluster": "C2x2: 1 master + 2 workers, 4 executor cores",
+   "est": "~2 h",
+   "state": "done (cluster deleted)",
+   "what": "Same 25/50/100% x 3 repeats on a smaller cluster.",
+   "why": "Compare 2 vs 3 workers: does adding machines make it faster?"
+  },
+  {
+   "id": "wf4",
+   "file": "wf4_grid_SN4.yaml",
+   "cluster": "SN4: one n2-standard-4 machine (4 vCPU)",
+   "est": "~3-4 h",
+   "state": "done (Spark 9/9; DuckDB 8 GB + 4 GB tests done)",
+   "what": "Spark and DuckDB on 25/50/100% x 3, DuckDB with a 4 GB memory cap, full DuckDB analytics (parity check with Spark).",
+   "why": "Single-machine baseline in the cloud: is one machine with a fast engine enough, and when does it run out of memory?"
+  },
+  {
+   "id": "wf5",
+   "file": "wf5_grid_SN2.yaml",
+   "cluster": "SN2: one n2-highmem-2 machine (2 vCPU, 16 GB)",
+   "est": "~3 h",
+   "state": "done (cluster deleted)",
+   "what": "Spark 25/50/100% x 3 on the smallest machine.",
+   "why": "The slowest point of the scaling curve (1 machine, 2 cores)."
+  },
+  {
+   "id": "wf6",
+   "file": "wf6_grid_C4x2.yaml",
+   "cluster": "C4x2: 1 master + 4 workers (n2-standard-2), optional",
+   "est": "~1.5 h",
+   "state": "skipped (trial limit 12 vCPU)",
+   "what": "25/50/100% x 3 on 4 small workers.",
+   "why": "Extends the curve to 4 machines."
+  },
+  {
+   "id": "wf7",
+   "file": "wf7_grid_C2x4.yaml",
+   "cluster": "C2x4: 1 master + 2 workers (n2-standard-4), optional",
+   "est": "~1.5 h",
+   "state": "skipped (trial limit 12 vCPU)",
+   "what": "25/50/100% x 3 on 2 bigger workers (same 8 cores as C4x2).",
+   "why": "Same total cores, fewer bigger machines vs more small ones: machine-type comparison."
+  }
+ ],
+ "events": [
+  [
+   "12:53",
+   "Laptop benchmark grid started in WSL (Spark, 1-16 threads)."
+  ],
+  [
+   "12:55",
+   "Cloud bucket gs://yzv411e-laith-2026-bda created, code uploaded, workflow files generated, budget alert 450 TRY (~$10) set."
+  ],
+  [
+   "12:57",
+   "wf1 try 1 failed: the default compute account had no Cloud Storage access. Gave it the standard 'Dataproc Worker' role."
+  ],
+  [
+   "12:58",
+   "Laptop grid restarted after a safe fix to its disk-space check (only a few minutes lost)."
+  ],
+  [
+   "13:21",
+   "wf1 try 2 failed: INACTIVE_BILLING_STATE (Google had not yet activated billing for the project). Nothing was charged."
+  ],
+  [
+   "14:03",
+   "Billing shows Active. wf1 try 3: cluster being created."
+  ],
+  [
+   "14:06",
+   "Timer set: laptop grid stops cleanly at 16:20 (lid closes 16:30) and is restarted after 18:00."
+  ],
+  [
+   "14:14",
+   "wf1 try 3 failed again with INACTIVE_BILLING_STATE although the billing page says Active. Google refuses to create any VM in this project. Nothing charged. Waiting for a billing fix."
+  ],
+  [
+   "14:09",
+   "Status page published."
+  ],
+  [
+   "14:18",
+   "Test e2-micro VM was created fine (always-free tier) and deleted at once. wf1 try 4 started."
+  ],
+  [
+   "14:27",
+   "Root cause found from Laith's screenshot: 'Your free trial is over'. Dataproc needs a full (upgraded) account or another account with a free trial. Cloud runs wait for Laith's decision."
+  ],
+  [
+   "14:35",
+   "Switched to Laith's second Google account (fresh free trial). New project yzv411e-bda-2026, bucket gs://yzv411e-bda-2026-bda, budget alert 450 TRY, code uploaded. wf1 started."
+  ],
+  [
+   "15:01",
+   "wf1 step 1 done: download 471 s (checksum matches Zenodo), Spark TSV\u2192Parquet 434 s on 3 workers, 351,469,333 rows (same as our validation), 0 duplicates. Step 2 (full analytics) running."
+  ],
+  [
+   "15:45",
+   "wf1 DONE. Full analytics on 3 workers: core 1457 s (24 min), 39 GB shuffle. Discoveries 82,977,789, eligible 82,258,480, replayed within 7 days 16,826,972: identical to the laptop run. Results copied to cloud_results/."
+  ],
+  [
+   "15:47",
+   "wf2 started (3-worker scaling + tuning grid, ~3 h). Trial quota (4 external IPs, 250 GB disk) allows only one 4-machine cluster at a time, so workflows run one after another."
+  ],
+  [
+   "~16:00",
+   "Laptop was shut down. The grid stopped during run 'Spark 8 threads, 50%, repeat 1'; it left no output, so it is simply redone. wf2 kept running in Google the whole time."
+  ],
+  [
+   "17:15",
+   "Laptop grid restarted (18 of 45 done). An automatic chain script starts wf3 + wf5 together when wf2 ends, then wf4 when wf3 ends, so the cloud runs continue overnight without waiting for me. Expected cloud finish ~05:00-06:00."
+  ],
+  [
+   "20:44",
+   "wf2 DONE. 3 workers, medians of 3: 25% 470 s, 50% 795 s, 100% 1416 s. Tuning at 50%: AQE off + 64 partitions 567 s (29% faster than default), 200 partitions 591 s, 16 partitions 749 s, no caching 967 s (22% slower). Results copied to cloud_results/."
+  ],
+  [
+   "20:45",
+   "Chain started wf3 (2 workers); wf5 (one 2-vCPU machine) follows in 4 min."
+  ],
+  [
+   "20:50",
+   "wf5 started. (A leftover copy of the chain script tried to start wf3 a second time; Google refused it for quota, so nothing ran twice. That copy is now stopped.)"
+  ],
+  [
+   "21:09",
+   "wf5 first try failed: its single 8 GB machine ran out of memory (Spark driver 2 GB + executor 3 GB was too much). Lowered to 1 GB + 2 GB and restarted at 21:11. A wrong early start of wf4 was refused by quota (no cost); a new chain script starts wf4 when wf3 ends."
+  ],
+  [
+   "21:38",
+   "wf5 2nd try was also killed for memory: Dataproc's own services leave too little of 8 GB. Switched the single 2-vCPU machine to n2-highmem-2 (same 2 vCPU, 16 GB) and restarted. Also gave wf4's machine more headroom (executor 6 GB, driver 2 GB) before it starts."
+  ],
+  [
+   "00:01",
+   "wf3 DONE (2 workers, medians of 3): 25% 634 s, 50% 1076 s, 100% 1955 s. wf5 repeat 1 (one 2-core machine): 25% 1340 s, 50% 2418 s, 100% 4048 s. At 100%: 2 cores 4048 s -> 4 cores 1955 s (2.1x) -> 6 cores 1416 s (2.9x): close to linear scaling."
+  ],
+  [
+   "00:02",
+   "wf4 (4-vCPU machine: Spark + DuckDB baselines) started automatically."
+  ],
+  [
+   "03:49",
+   "wf4: all 9 Spark runs done. Its first DuckDB step was killed for memory: a 12 GB DuckDB limit does not fit on a 16 GB node next to Dataproc's services. Rerunning just the 13 DuckDB steps (wf4b) with an 8 GB limit (4 GB test unchanged)."
+  ],
+  [
+   "04:10",
+   "wf5 DONE (one 2-core machine, all 9 runs)."
+  ],
+  [
+   "04:38",
+   "All 45 laptop Spark runs finished (none failed). Whole-file ingestion test started (chunked reading 100/400/1000 MB, 1-8 workers, then naive pandas/PyArrow)."
+  ],
+  [
+   "04:45",
+   "wf4b finished 7 of 13 DuckDB steps: 25% x3 and 50% x2 OK (DuckDB 4-5x faster than Spark on the same 4-core machine); at 100% DuckDB with an 8 GB limit filled the 32.6 GB of free disk with spill and stopped (Spark finished 100% on the same machine). One 50% repeat was killed for memory."
+  ],
+  [
+   "04:49",
+   "wf4c started: DuckDB with a 4 GB memory limit at 25/50/100%, then the missing 50% repeat."
+  ],
+  [
+   "05:16",
+   "Laptop finished: ingestion test done. Chunked reading 400 MB: 1 worker 355 s -> 8 workers 96 s, < 3.5 GB per worker. Naive pandas and naive PyArrow both killed by the OS at 15.3 GB."
+  ],
+  [
+   "05:22",
+   "ALL RUNS DONE. No cluster is running. Results copied to cloud_results/, summary tables + NOTES.md in results/final/. Bucket kept until the report is finished."
+  ]
+ ]
+}

@@ -1,0 +1,23 @@
+	Command being timed: "timeout 3h bash code/wsl/run_spark.sh 8 10g --input data/events --users task1/users.parquet --out results/bench_laptop --tag spark_t8_25 --rep 3 --mode core --cluster laptop8 --frac-mod 4 --frac-keep 1"
+	User time (seconds): 1393.79
+	System time (seconds): 69.51
+	Percent of CPU this job got: 653%
+	Elapsed (wall clock) time (h:mm:ss or m:ss): 3:43.96
+	Average shared text size (kbytes): 0
+	Average unshared data size (kbytes): 0
+	Average stack size (kbytes): 0
+	Average total size (kbytes): 0
+	Maximum resident set size (kbytes): 9626872
+	Average resident set size (kbytes): 0
+	Major (requiring I/O) page faults: 0
+	Minor (reclaiming a frame) page faults: 4687439
+	Voluntary context switches: 293564
+	Involuntary context switches: 15473
+	Swaps: 0
+	File system inputs: 7129940
+	File system outputs: 7729912
+	Socket messages sent: 0
+	Socket messages received: 0
+	Signals delivered: 0
+	Page size (bytes): 4096
+	Exit status: 0

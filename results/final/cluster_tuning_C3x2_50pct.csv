@@ -1,0 +1,6 @@
+setting,n,median_s,min_s,max_s,spread_pct,events,events_per_s_median,shuffle_write_mb_max,spill_disk_mb_max,gc_time_s_max,vs_default_pct
+"C3x2_default(AQE on, 1000 partitions)_50",3,794.9,785.1,830.0,5.6,175764548,221115,7829,0,104.9,0.0
+C3x2_tune_aqeoff-p16_50,3,748.5,744.4,768.7,3.2,175764548,234807,5879,8096,39.5,-5.8
+C3x2_tune_aqeoff-p200_50,3,591.1,568.9,629.6,10.3,175764548,297337,6928,0,62.8,-25.6
+C3x2_tune_aqeoff-p64_50,3,567.1,542.2,572.2,5.3,175764548,309925,6271,0,38.1,-28.7
+C3x2_tune_nocache_50,3,966.6,952.9,1001.9,5.1,175764548,181836,11049,0,47.3,21.6

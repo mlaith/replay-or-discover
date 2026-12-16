@@ -1,0 +1,62 @@
+placement:
+  managedCluster:
+    clusterName: bda-c3x2
+    config:
+      gceClusterConfig:
+        zoneUri: europe-west1-b
+        internalIpOnly: false
+      masterConfig:
+        numInstances: 1
+        machineTypeUri: n2-standard-2
+        diskConfig:
+          bootDiskType: pd-balanced
+          bootDiskSizeGb: 60
+      softwareConfig:
+        imageVersion: 2.2-debian12
+        properties:
+          spark:spark.dynamicAllocation.enabled: 'false'
+          spark:spark.executor.instances: '3'
+          spark:spark.executor.cores: '2'
+          spark:spark.executor.memory: 3500m
+          spark:spark.driver.memory: 3g
+          spark:spark.executor.processTreeMetrics.enabled: 'true'
+          spark:spark.sql.session.timeZone: UTC
+      workerConfig:
+        numInstances: 3
+        machineTypeUri: n2-standard-2
+        diskConfig:
+          bootDiskType: pd-balanced
+          bootDiskSizeGb: 60
+jobs:
+- stepId: fetch-ingest
+  pysparkJob:
+    mainPythonFileUri: gs://yzv411e-bda-2026-bda/code/fetch_ingest.py
+    args:
+    - --bucket
+    - gs://yzv411e-bda-2026-bda
+    - --out
+    - gs://yzv411e-bda-2026-bda/results
+    - --cluster
+    - C3x2
+- stepId: analytics-full
+  pysparkJob:
+    mainPythonFileUri: gs://yzv411e-bda-2026-bda/code/spark_job.py
+    pythonFileUris:
+    - gs://yzv411e-bda-2026-bda/code/listening_spark.py
+    args:
+    - --input
+    - gs://yzv411e-bda-2026-bda/parquet/events
+    - --out
+    - gs://yzv411e-bda-2026-bda/results
+    - --cluster
+    - C3x2
+    - --users
+    - gs://yzv411e-bda-2026-bda/parquet/users
+    - --tag
+    - C3x2_analytics
+    - --mode
+    - analytics
+    - --frac-mod
+    - '0'
+  prerequisiteStepIds:
+  - fetch-ingest

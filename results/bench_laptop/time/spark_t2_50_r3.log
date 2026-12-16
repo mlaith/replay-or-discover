@@ -1,0 +1,59 @@
+WARNING: Using incubator modules: jdk.incubator.vector
+Using Spark's default log4j profile: org/apache/spark/log4j2-defaults.properties
+26/12/14 19:23:29 WARN Utils: Your hostname, rog, resolves to a loopback address: 127.0.1.1; using 10.255.255.254 instead (on interface lo)
+26/12/14 19:23:29 WARN Utils: Set SPARK_LOCAL_IP if you need to bind to another address
+26/12/14 19:23:31 WARN NativeCodeLoader: Unable to load native-hadoop library for your platform... using builtin-java classes where applicable
+Using Spark's default log4j profile: org/apache/spark/log4j2-defaults.properties
+26/12/14 19:23:35 INFO SparkContext: Running Spark version 4.2.1
+26/12/14 19:23:35 INFO SparkContext: OS info Linux, 6.18.58.1-microsoft-standard-WSL2, amd64
+26/12/14 19:23:35 INFO SparkContext: Java version 17.0.21.1+2
+26/12/14 19:23:35 WARN SparkConf: Note that spark.local.dir will be overridden by the value set by the cluster manager (via SPARK_LOCAL_DIRS in standalone/kubernetes and LOCAL_DIRS in YARN).
+26/12/14 19:23:35 INFO ResourceUtils: ==============================================================
+26/12/14 19:23:35 INFO ResourceUtils: No custom resources configured for spark.driver.
+26/12/14 19:23:35 INFO ResourceUtils: ==============================================================
+26/12/14 19:23:35 INFO SparkContext: Submitted application: spark_t2_50-r3
+26/12/14 19:23:35 INFO SecurityManager: Changing view acls to: mla
+26/12/14 19:23:35 INFO SecurityManager: Changing modify acls to: mla
+26/12/14 19:23:35 INFO SecurityManager: Changing view acls groups to: mla
+26/12/14 19:23:35 INFO SecurityManager: Changing modify acls groups to: mla
+26/12/14 19:23:35 INFO SecurityManager: SecurityManager: authentication disabled; ui acls disabled; users with view permissions: mla groups with view permissions: EMPTY; users with modify permissions: mla; groups with modify permissions: EMPTY; RPC SSL disabled
+26/12/14 19:23:35 INFO Utils: Successfully started service 'sparkDriver' on port 43763.
+26/12/14 19:23:35 INFO SparkEnv: Registering MapOutputTracker
+26/12/14 19:23:35 INFO SparkEnv: Registering BlockManagerMaster
+26/12/14 19:23:35 INFO BlockManagerMasterEndpoint: Using org.apache.spark.storage.DefaultTopologyMapper for getting topology information
+26/12/14 19:23:35 INFO BlockManagerMasterEndpoint: BlockManagerMasterEndpoint up
+26/12/14 19:23:35 INFO SparkEnv: Registering BlockManagerMasterHeartbeat
+26/12/14 19:23:36 INFO DiskBlockManager: Created local directory at /home/mla/spark_tmp/blockmgr-e0f05821-1756-4205-86bb-b1deaacdffb1
+26/12/14 19:23:36 INFO SparkEnv: Registering OutputCommitCoordinator
+26/12/14 19:23:36 INFO JettyUtils: Start Jetty 0.0.0.0:4040 for SparkUI
+26/12/14 19:23:36 INFO Utils: Successfully started service 'SparkUI' on port 4040.
+26/12/14 19:23:37 INFO SparkContext: Added file file:///mnt/c/Users/henry/Desktop/uni4.1/Big%20Data/final_project/cloud/listening_spark.py at file:///mnt/c/Users/henry/Desktop/uni4.1/Big%20Data/final_project/cloud/listening_spark.py with timestamp 1797265415006
+26/12/14 19:23:37 INFO Utils: Copying /mnt/c/Users/henry/Desktop/uni4.1/Big Data/final_project/cloud/listening_spark.py to /home/mla/spark_tmp/spark-25bfa8a3-c73d-4d24-8ca4-97bd5366919f/userFiles-2b4c3c23-09ad-44fb-937c-e34376c8ff58/listening_spark.py
+26/12/14 19:23:37 INFO ResourceProfile: Default ResourceProfile created, executor resources: Map(cores -> name: cores, amount: 1, script: , vendor: , memory -> name: memory, amount: 1024, script: , vendor: , offHeap -> name: offHeap, amount: 0, script: , vendor: ), task resources: Map(cpus -> name: cpus, amount: 1.0)
+26/12/14 19:23:37 INFO ResourceProfile: Limiting resource is cpu
+26/12/14 19:23:37 INFO ResourceProfileManager: Added ResourceProfile id: 0
+26/12/14 19:23:37 INFO SecurityManager: Changing view acls to: mla
+26/12/14 19:23:37 INFO SecurityManager: Changing modify acls to: mla
+26/12/14 19:23:37 INFO SecurityManager: Changing view acls groups to: mla
+26/12/14 19:23:37 INFO SecurityManager: Changing modify acls groups to: mla
+26/12/14 19:23:37 INFO SecurityManager: SecurityManager: authentication disabled; ui acls disabled; users with view permissions: mla groups with view permissions: EMPTY; users with modify permissions: mla; groups with modify permissions: EMPTY; RPC SSL disabled
+26/12/14 19:23:37 INFO Executor: Starting executor ID driver on host 10.255.255.254
+26/12/14 19:23:37 INFO Executor: Running Spark version 4.2.1
+26/12/14 19:23:37 INFO Executor: OS info Linux, 6.18.58.1-microsoft-standard-WSL2, amd64
+26/12/14 19:23:37 INFO Executor: Java version 17.0.21.1+2
+26/12/14 19:23:37 INFO Executor: Starting executor with user classpath (userClassPathFirst = false): ''
+26/12/14 19:23:37 INFO Executor: Created or updated repl class loader org.apache.spark.util.MutableURLClassLoader@34e387df for default.
+26/12/14 19:23:37 INFO Executor: Fetching file:///mnt/c/Users/henry/Desktop/uni4.1/Big%20Data/final_project/cloud/listening_spark.py with timestamp 1797265415006
+26/12/14 19:23:37 INFO Utils: /mnt/c/Users/henry/Desktop/uni4.1/Big Data/final_project/cloud/listening_spark.py has been previously copied to /home/mla/spark_tmp/spark-25bfa8a3-c73d-4d24-8ca4-97bd5366919f/userFiles-2b4c3c23-09ad-44fb-937c-e34376c8ff58/listening_spark.py
+26/12/14 19:23:37 INFO Utils: Successfully started service 'org.apache.spark.network.netty.NettyBlockTransferService' on port 35685.
+26/12/14 19:23:37 INFO NettyBlockTransferService: Server created on 10.255.255.254:35685
+26/12/14 19:23:37 INFO BlockManager: Using org.apache.spark.storage.RandomBlockReplicationPolicy for block replication policy
+26/12/14 19:23:37 INFO BlockManagerMaster: Registering BlockManager BlockManagerId(driver, 10.255.255.254, 35685, None)
+26/12/14 19:23:37 INFO BlockManagerMasterEndpoint: Registering block manager 10.255.255.254:35685 with 5.8 GiB RAM, BlockManagerId(driver, 10.255.255.254, 35685, None)
+26/12/14 19:23:37 INFO BlockManagerMaster: Registered BlockManager BlockManagerId(driver, 10.255.255.254, 35685, None)
+26/12/14 19:23:37 INFO BlockManager: Initialized BlockManager: BlockManagerId(driver, 10.255.255.254, 35685, None)
+26/12/14 19:23:43 INFO SharedState: Setting hive.metastore.warehouse.dir ('null') to the value of spark.sql.warehouse.dir.
+26/12/14 19:23:43 INFO SharedState: Warehouse path is 'file:/mnt/c/Users/henry/Desktop/uni4.1/Big%20Data/final_project/spark-warehouse'.
+26/12/14 19:36:10 WARN MemoryStore: Not enough space to cache rdd_36_4 in memory! (computed 212.9 MiB so far)
+26/12/14 19:36:10 WARN BlockManager: Persisting block rdd_36_4 to disk instead.
+{"tag": "spark_t2_50", "rep": 3, "cluster": "laptop2", "mode": "core", "cache": 1, "pct": 50.0, "events": 175764548, "users": 27419, "seconds": 1052.06, "extra_seconds": null, "events_per_s": 167067, "discoveries": 41377703, "warm_plays": 165676502, "eligible": 41025485, "replayed7": 8430536, "conf": {"spark.sql.shuffle.partitions": "8", "spark.driver.memory": "10g"}, "spark_version": "4.2.1", "ts": 1797266478, "n_executors": 0, "max_exec_jvm_heap_mb": 0, "max_exec_rss_mb": 0, "sum_exec_rss_mb": 0, "driver_jvm_heap_mb": 9020, "shuffle_read_mb": 0, "shuffle_write_mb": 0, "gc_time_s": 0.0, "task_time_s": 0.0, "stages": 25, "spill_disk_mb": 3272}

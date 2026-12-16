@@ -1,0 +1,1 @@
+{"tag": "SN4_duck8g_25", "rep": 1, "cluster": "SN4", "engine": "duckdb", "threads": 4, "mem_limit": "8GB", "pct": 25.0, "seconds": 134.24, "events": 86512134, "discoveries": 20613901, "warm_plays": 81487836, "eligible": 20439467, "replayed7": 4192967, "events_per_s": 644459, "status": "ok", "peak_rss_mb": 8606, "peak_spill_mb": 6899, "ts": 1797296289}
