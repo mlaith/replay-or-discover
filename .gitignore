@@ -34,3 +34,10 @@ Thumbs.db
 desktop.ini
 .vscode/
 .idea/
+
+# ---- Don'need data on github
+
+data/chunk_stats/
+data/events/
+data/sample/
+
