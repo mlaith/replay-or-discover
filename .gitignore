@@ -35,7 +35,7 @@ desktop.ini
 .vscode/
 .idea/
 
-# ---- Don'need data on github
+# ---- Don'need Data folder on github
 
 data/chunk_stats/
 data/events/
