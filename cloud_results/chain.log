@@ -1,0 +1,31 @@
+20:44 DONE wf2 
+20:45 START wf3 projects/yzv411e-bda-2026/regions/europe-west1/operations/ccfb1f66-b8e2-3039-8b31-70bf96b867e5
+20:45 DONE wf2 
+20:46 START wf3 projects/yzv411e-bda-2026/regions/europe-west1/operations/9c256805-e6e0-382a-a94a-2f8bdfefc87d
+20:50 START wf5 projects/yzv411e-bda-2026/regions/europe-west1/operations/9f2a2413-ffa3-3407-8cfe-b9d5e166ffbd
+20:51 DONE wf3 Error submitting create cluster request: Multiple validation errors:
+ - Insufficient 'IN_USE_ADDRESSES' quota. Requested 3.0, available 1.0. Your resource request exceeds your available quota. See https://cloud.google.com/compute/resource-usage. Use https://cloud.google.com/docs/quotas/view-manage#requesting_higher_quota to request additional quota.
+ - Insufficient 'SSD_TOTAL_GB' quota. Requested 180.0, available 70.0. Your resource request exceeds your available quota. See https://cloud.google.com/compute/resource-usage. Use https://cloud.google.com/docs/quotas/view-manage#requesting_higher_quota to request additional quota.
+20:52 START wf4 projects/yzv411e-bda-2026/regions/europe-west1/operations/35761bb7-1302-3954-aabd-976d0a85cbb6
+21:09 DONE wf5 Step 'spark-25-r1' (spark-25-r1-zvqhebp37p4f6) failed
+21:09 DONE wf4 Error submitting create cluster request: Multiple validation errors:
+ - Insufficient 'IN_USE_ADDRESSES' quota. Requested 1.0, available 0.0. Your resource request exceeds your available quota. See https://cloud.google.com/compute/resource-usage. Use https://cloud.google.com/docs/quotas/view-manage#requesting_higher_quota to request additional quota.
+ - Insufficient 'SSD_TOTAL_GB' quota. Requested 60.0, available 10.0. Your resource request exceeds your available quota. See https://cloud.google.com/compute/resource-usage. Use https://cloud.google.com/docs/quotas/view-manage#requesting_higher_quota to request additional quota.
+21:10 ALL CLOUD WORKFLOWS FINISHED
+--- chain v2 started 21:11: wf5 restarted with lower memory; wf4 waits for wf3
+21:37 DONE wf5 Step 'spark-25-r1' (spark-25-r1-i67hdpk6kltqo) failed 
+21:38 START wf5 (3rd try, n2-highmem-2 16 GB) projects/yzv411e-bda-2026/regions/europe-west1/operations/370032a2-4434-3581-baf8-63a9e1c0b911
+21:39 wf5 steps done: 0/9
+00:01 DONE wf3  
+00:02 START wf4 projects/yzv411e-bda-2026/regions/europe-west1/operations/a2e8e600-7880-3f77-89e3-45c26d2cb5c5
+03:49 DONE wf4 Step 'duck-25-r1' (duck-25-r1-mnurik3pldyak) failed 
+03:49 ALL CLOUD WORKFLOWS FINISHED
+03:51 START wf4b (DuckDB only, 8 GB limit) projects/yzv411e-bda-2026/regions/europe-west1/operations/3a3690e9-9f33-304d-9562-60f04dfa9f87
+04:10 DONE wf5  
+04:11 DONE wf5  
+04:45 DONE wf4b Step 'duck-50-r3' (duck-50-r3-y3nvgf6d524ag) failed 
+04:46 START wf4c (remaining DuckDB: 50% r3 at 8 GB, 4 GB limit at 25/50/100%) projects/yzv411e-bda-2026/regions/europe-west1/operations/f2c8da95-47ce-3569-aa79-09c145a29232
+04:47 ALL CLOUD WORKFLOWS FINISHED (final)
+04:49 wf4c cancelled and restarted with 4 GB runs first: projects/yzv411e-bda-2026/regions/europe-west1/operations/c4425a45-ded2-3723-a0a6-75a3745a948d
+05:21 DONE wf4c  
+05:22 CLOUD REALLY FINISHED

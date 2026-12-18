@@ -1,0 +1,415 @@
+\documentclass[conference]{IEEEtran}
+\usepackage[T1]{fontenc}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{amsmath}
+\usepackage{url}
+\usepackage[hidelinks]{hyperref}
+\usepackage{xcolor}
+
+\begin{document}
+
+\title{Replay or Discover? Music Listening Analytics on 351 Million Plays with Apache Spark\\
+\large YZV411E Big Data Analytics -- Final Report}
+
+\author{
+\IEEEauthorblockN{Mhd Laith Alkurdi}
+\IEEEauthorblockA{150230909}
+\and
+\IEEEauthorblockN{Emircan Sar{\i}}
+\IEEEauthorblockA{150220343}
+\and
+\IEEEauthorblockN{Adam Tamboura}
+\IEEEauthorblockA{912600086}
+}
+
+\maketitle
+
+\begin{abstract}
+When people listen to music, do they mostly look for new songs or go back to the ones they already
+know, and do the new songs they find stick? We answer these questions on 351.5 million Last.fm
+listening events from 55{,}143 users (2005--2014). One play in four (25.1\%) is a \emph{discovery}, the
+first play of a track by that user, and only 20.5\% of discoveries are played again within seven days;
+52.3\% are never played again. Listeners and countries that discover more replay less. On the systems
+side, we show why this workload needs out-of-core, parallel processing: loading the raw file at once
+runs out of memory, and on the full data a strong single-machine engine (DuckDB) spills 78\,GB and is
+3.4$\times$ slower than Spark on the same laptop; on a 4-vCPU cloud node it cannot finish at all. We
+implement the metrics with a single-shuffle window design in PySpark, verify them against an
+independent DuckDB implementation (identical results on every machine), and measure scaling: 7.0$\times$
+from 1 to 16 threads on a laptop, and 2.9$\times$ from one 2-core node to a 3-worker Dataproc cluster.
+\end{abstract}
+
+\section{Problem Definition}
+Streaming services and music researchers care about the balance between \emph{exploration}
+(listening to something new) and \emph{exploitation} (returning to known favourites). We study three
+per-listener quantities:
+
+\begin{itemize}
+\item \textbf{Discovery rate}: a discovery is the first recorded play of a track by a user; the
+discovery rate is discoveries divided by all plays.
+\item \textbf{Repetition}: every non-discovery play.
+\item \textbf{7-day replay rate}: a discovery is \emph{replayed} if the same user plays the same track
+again within $7\times24$\,h; the rate is replayed discoveries divided by eligible discoveries.
+\end{itemize}
+
+A log only shows a window of each listener's life, which biases both metrics. At the start of a log
+every song looks new (\emph{left censoring}), so we drop events on each user's first 30 UTC calendar
+days. If a log ends shortly after a discovery we cannot observe a replay (\emph{right censoring}), so a
+discovery is \emph{eligible} only if the user's last event is at least seven days later. As robustness
+variants we compute replay excluding re-plays within 30 minutes (same session or duplicate scrobbles),
+replay only for discoveries followed by an active week, and warm-up lengths of 0, 30, 90 and 180 days.
+We compare groups: activity quartiles, new vs.\ known artist, and countries.
+
+The research questions are: (RQ1) How much listening is discovery, and is it stable over time?
+(RQ2) Do discoveries stick, and who replays more? (RQ3) How sensitive are the answers to incomplete
+histories? (RQ4) What does it take computationally, and how does Spark scale from one machine to a
+cluster compared with conventional single-machine tools?
+
+\section{Data}
+We use the events file of the Culture-Aware Music Recommendation Dataset~\cite{zenodo,tismir}: a
+13.86\,GB TSV with 351{,}469{,}333 rows (user, artist, album, track, Unix timestamp) from 55{,}143
+users, February 2005 to September 2014, plus a user file with self-reported countries (208 countries).
+Validation found no missing values and no exact duplicates; one timestamp (value 36, i.e.\ 1970) is
+removed, so 351{,}469{,}332 events remain. The TSV is converted in 400\,MB byte-range chunks to
+zstd-compressed Parquet (34 files, 2.3\,GB, $6\times$ smaller). Subsets for scaling experiments are
+always taken \emph{by user} ($\text{user\_id} \bmod m < k$), never by random rows, because the metrics
+need each user's complete history.
+
+\section{Why Spark and Not Conventional Methods}
+\label{sec:why}
+\emph{Memory.} As five 64-bit columns the table needs about 14\,GB in RAM before any processing, and
+the computation needs extra working space for sorting. A conventional pandas workflow loads the whole
+file into memory. On a 2-vCPU machine with 3.9\,GB RAM, \texttt{pandas.read\_csv} and PyArrow both grew
+to 3.7\,GB and were killed by the operating system (Table~\ref{tab:ingest}). Even on a laptop with
+15.8\,GB available, both were killed at 15.3\,GB (pandas after 668\,s, PyArrow after 156\,s), whereas
+reading the same file in 400\,MB chunks needs about 1.5\,GB per worker and finishes in 355\,s with one
+worker and 96\,s with eight.
+
+\emph{The computation is a global sort, not a scan.} Deciding whether a play is the first play of a
+track requires all plays of the same (user, track) pair together and ordered by time: 351M rows must be
+regrouped by a key with more than 83M distinct values. This is exactly what a distributed
+\emph{shuffle} provides, and it is what dominates cost in every engine.
+
+\emph{Single-machine engines hit a wall.} DuckDB~\cite{duckdb}, a state-of-the-art vectorised single-node SQL engine,
+is the strongest conventional baseline: on small inputs it was 2--3$\times$ faster than Spark. But its
+memory grows almost linearly with the input (1.7, 3.1, 5.0\,GB at 2.5, 5 and 10\% of users), and on the
+full data with a 10\,GB limit it spilled 78\,GB to disk and took 37.9\,min, versus 11.3\,min and
+26\,GB spill for Spark on the same laptop (Table~\ref{tab:full}). On a 4-vCPU, 16\,GB cloud node with
+32.6\,GB of free disk, DuckDB could not finish the full data at all: it filled the disk with spill
+files and stopped, while Spark finished on the same node in 38\,min (Section~\ref{sec:duck}). A single
+machine cannot grow beyond its own cores, memory and disk.
+
+\emph{Spark's model fits the problem.} Spark~\cite{spark} partitions the data, processes partitions in parallel on
+many cores or machines, spills gracefully, and the same code runs unchanged on a laptop
+(\texttt{local[$T$]}) and on a cluster. Its optimizer pushes column pruning into Parquet, broadcasts the
+small user table (55k rows) instead of shuffling the 351M events, and Adaptive Query Execution (AQE)
+re-plans shuffle partitions at run time.
+
+\begin{table}[!t]
+\centering
+\caption{Reading the 13.86\,GB TSV}
+\label{tab:ingest}
+\setlength{\tabcolsep}{3.5pt}
+\begin{tabular}{@{}lrrr@{}}
+\toprule
+\multicolumn{4}{@{}l}{\emph{Small VM: 2 vCPU, 3.9\,GB RAM (whole file estimated)}} \\
+Method & MB/s & Peak RAM & Whole file \\
+\midrule
+pandas, whole file & -- & 3.7 GB & out of memory (161 s) \\
+PyArrow, whole file & -- & 3.7 GB & out of memory (29 s) \\
+Chunks of 100 MB & 32.5 & 0.44 GB & $\approx$407 s \\
+Chunks of 400 MB & 35.0 & 1.37 GB & $\approx$378 s \\
+Chunks of 1000 MB & 34.8 & 3.24 GB & $\approx$379 s \\
+400 MB, 2 workers & 42.6 & 2.73 GB & $\approx$310 s \\
+\midrule
+\multicolumn{4}{@{}l}{\emph{Laptop: WSL2, 15.8\,GB RAM (whole file measured)}} \\
+pandas, whole file & -- & 15.3 GB & out of memory (668 s) \\
+PyArrow, whole file & -- & 15.3 GB & out of memory (156 s) \\
+Chunks of 100 MB & 34.8 & 0.69 GB & 379 s \\
+Chunks of 400 MB & 37.3 & 1.59 GB & 355 s \\
+Chunks of 1000 MB & 40.5 & 3.47 GB & 326 s \\
+400 MB, 2 workers & 87.7 & 1.54 GB/w & 151 s \\
+400 MB, 4 workers & 121.3 & 1.52 GB/w & 109 s \\
+400 MB, 8 workers & 137.8 & 1.51 GB/w & 96 s \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Methodology}
+\subsection{Single-shuffle window design}
+The PySpark pipeline (i) reads only the needed Parquet columns and filters timestamps to
+2005--2014; (ii) computes each user's first and last event with a group-by and broadcasts this small
+table back; (iii) \emph{repartitions once} by (user, track) and sorts within partitions by time;
+(iv) on these partitions removes exact duplicates and evaluates one window over (user, track) ordered
+by time that returns \texttt{row\_number} (rank 1 = discovery) and \texttt{lead(timestamp)} (time of
+the next play); (v) applies the warm-up and eligibility rules and aggregates per user, month, group,
+artist novelty and country. The intermediate per-play table is cached because all analyses reuse it;
+disabling the cache doubled the runtime in our tests. New-artist discoveries use a second window over
+(user, artist). Because steps (iv)--(v) reuse the partitioning from (iii), the 351M events are shuffled
+only once.
+
+\subsection{Correctness}
+We wrote the same logic independently in DuckDB SQL. Both engines pass a hand-computed 17-row toy log
+that exercises warm-up, duplicates, the 1970 outlier, right censoring, 30-minute re-plays, new artists
+and countries. On the full data both engines produce \emph{identical} results: all replay totals, 115
+months, delay buckets, active/inactive splits, new/known artist and all 207 countries.
+
+\subsection{Experimental setup}
+\emph{Laptop:} Intel i9-13900H (14 cores, 20 threads), 31.6\,GB RAM, WSL2 Ubuntu 22.04 with 20 threads
+and 15\,GB RAM, NVMe SSD, PySpark 4.2.1 (Java 17), DuckDB 1.1.3. Spark runs in local mode with a 10\,GB
+driver heap and $4T$ shuffle partitions for $T$ threads.
+\emph{Cluster:} Google Cloud Dataproc (image 2.2, Spark 3.5.3), europe-west1, 60\,GB balanced
+persistent disks. Within the free-trial quota (12 vCPU, four external IPs, so one cluster at a time) we
+use: SN2, one n2-highmem-2 node (2 vCPU, 16\,GB); SN4, one n2-standard-4 node (4 vCPU, 16\,GB); C2x2 and
+C3x2, a master plus 2 or 3 n2-standard-2 workers (2 vCPU, 8\,GB, one 2-core executor each). SN2 was
+planned as an n2-standard-2, but Dataproc's own daemons left too little of its 8\,GB and the driver was
+killed twice, so we kept 2 vCPUs and doubled the memory. On the cluster the default is AQE on with 1000
+initial shuffle partitions. Every configuration is run three times on 25, 50 and 100\% of users; we report the
+median and the min--max range, throughput (events/s), and executor memory from the Spark REST API.
+Speed-up is $S_p = T_1/T_p$ and parallel efficiency is $S_p/p$.
+
+\section{Results: Listening Behaviour}
+\subsection{RQ1: How much listening is discovery?}
+After the warm-up, 331.2M plays remain; 82.98M (25.1\%) are discoveries, so roughly one play in four is
+new. The monthly rate is stable between 20.6\% and 26.5\% from 2007 to 2014 (Fig.~\ref{fig:monthly}).
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{figs/monthly_discovery.pdf}
+\caption{Monthly discovery rate (share of plays that are first plays), all users, 2007--2014,
+months with $\geq$100 users; the partial final month is omitted.}
+\label{fig:monthly}
+\end{figure}
+
+\subsection{RQ2: Do discoveries stick?}
+Of 82{,}258{,}480 eligible discoveries, 16{,}826{,}972 (20.5\%) are replayed within seven days, 17.9\%
+if re-plays within 30 minutes are ignored, and 52.3\% are never played again (Table~\ref{tab:results}).
+Light listeners (lowest activity quartile) discover much more (49.1\% of plays) but replay less (13.1\%)
+than heavy listeners (21.7\% and 22.1\%). 18.3\% of discoveries are by an artist the user had never
+played; these are replayed less (17.9\% vs.\ 21.0\% for known artists). Among the 46 countries with at
+least 100 users, discovery ranges from 18.1\% (Indonesia) and 18.9\% (Brazil) to 31.5\% (Belgium), and
+countries that discover more replay less (Pearson $r=-0.71$). Self-reported countries are noisy
+(61 users claim Antarctica).
+
+\begin{table}[!t]
+\centering
+\caption{Headline results, all 351M events (warm-up 30 days)}
+\label{tab:results}
+\begin{tabular}{@{}lr@{}}
+\toprule
+Metric & Value \\
+\midrule
+Plays after warm-up & 331.2M \\
+Discovery rate & 25.1\% \\
+Eligible discoveries & 82.26M \\
+7-day replay rate & 20.5\% \\
+\quad excluding re-plays $\leq$30 min & 17.9\% \\
+Never replayed & 52.3\% \\
+Discovery / replay, lightest quartile & 49.1\% / 13.1\% \\
+Discovery / replay, heaviest quartile & 21.7\% / 22.1\% \\
+Replay, new vs.\ known artist & 17.9\% / 21.0\% \\
+Country discovery range ($\geq$100 users) & 18.1--31.5\% \\
+Country discovery vs.\ replay correlation & $-0.71$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{RQ3: Incomplete histories}
+74\% of users have a gap longer than 30 days (45\% longer than 90 days). With warm-up lengths of 0, 30,
+90 and 180 days the discovery rate is 26.6, 25.1, 24.1 and 23.4\%: without a warm-up, old favourites
+are miscounted as discoveries. The replay rate is robust (20.8, 20.5, 20.5, 20.5\%). Only 3.6\% of
+eligible discoveries are followed by a silent week; their replay rate is 7.2\% vs.\ 21.0\%, so gaps
+lower the overall rate only slightly. A 10\% user sample was already within 0.5 percentage points of
+the full-data headline rates, but group and country estimates need the full data.
+
+\section{Results: Systems and Scaling}
+\subsection{Full data on one machine: Spark vs.\ DuckDB}
+Table~\ref{tab:full} compares both engines on all data on the laptop. Spark finishes the core metrics
+3.4$\times$ faster; DuckDB exceeds its memory limit and spills three times as much.
+
+\begin{table}[!t]
+\centering
+\caption{Full data on the laptop (16 threads, 15\,GB WSL2)}
+\label{tab:full}
+\begin{tabular}{@{}lrr@{}}
+\toprule
+ & Spark (10\,GB heap) & DuckDB (10\,GB limit) \\
+\midrule
+Core metrics & 11.3 min & 37.9 min \\
+Whole job (all analyses) & 24.5 min & 61.5 min \\
+Spilled to disk & 26 GB & 78 GB \\
+Peak RAM (process) & 11.9 GB & 12.6 GB \\
+Throughput (core) & 518k events/s & 155k events/s \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Scaling with threads and input size}
+Table~\ref{tab:threads} shows Spark local mode on the laptop with all users. One thread needs
+81\,min; 16 threads need 11.5\,min, a 7.0$\times$ speed-up. Efficiency is high up to four threads
+(90\%) and drops beyond eight (5.5$\times$ on 8, 7.0$\times$ on 16): the i9-13900H has only six
+performance cores (the rest are slower efficiency cores and hyper-threads), and the single shuffle
+spills about 26\,GB, so the job becomes bound by memory bandwidth and SSD speed rather than by cores.
+Speed-up grows with the input: at 16 threads it is 5.6$\times$ for 25\% of users, 6.2$\times$ for 50\%
+and 7.0$\times$ for 100\% (Fig.~\ref{fig:scaling}), because fixed costs (JVM start, planning, task
+scheduling) matter less on more data. At 16 threads the runtime is 166, 345 and 693\,s for 25, 50 and
+100\% of users, close to linear in the number of events. Repeats differ by 1--21\% (median 9\%), more
+with many threads, probably because the laptop shares its cores and SSD with Windows.
+
+\begin{table}[!t]
+\centering
+\caption{Spark on the laptop, all users (median of 3 runs)}
+\label{tab:threads}
+\begin{tabular}{@{}rrrr@{}}
+\toprule
+Threads & Time (s) & Speed-up & Efficiency \\
+\midrule
+1 & 4884 & 1.0$\times$ & 100\% \\
+2 & 2388 & 2.0$\times$ & 102\% \\
+4 & 1363 & 3.6$\times$ & 90\% \\
+8 & 891 & 5.5$\times$ & 69\% \\
+16 & 693 & 7.0$\times$ & 44\% \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{figs/bench_laptop.pdf}
+\caption{Speed-up of Spark local mode on the laptop over one thread, for 25, 50 and 100\% of users
+(median of 3 runs). The dashed line is ideal linear scaling.}
+\label{fig:scaling}
+\end{figure}
+
+\subsection{Multi-node scaling on Dataproc}
+\emph{Correctness on the cluster.} The first workflow streamed the 13.86\,GB file from Zenodo to Cloud
+Storage (471\,s, checksum verified), converted it to Parquet with Spark on three workers (434\,s,
+351{,}469{,}333 rows) and ran the full analytics in 24\,min with 39\,GB of shuffle traffic. Its
+counts are identical to the laptop run (82{,}977{,}789 discoveries, 82{,}258{,}480 eligible,
+16{,}826{,}972 replayed).
+
+\emph{Scaling out.} Table~\ref{tab:cluster} compares a single 2-vCPU node with clusters of two and
+three 2-vCPU workers on all users. Doubling the executor cores from 2 to 4 halves the runtime
+(2.1$\times$), and a third worker brings 2.9$\times$ on 3$\times$ the cores, i.e.\ close to linear
+scaling: each added worker brings its own cores, memory and disk for the shuffle. Repeats differed by
+2--6\%. On the 3-worker cluster the runtime grows almost linearly with input size: 470, 795 and
+1416\,s for 25, 50 and 100\% of users. The 8\,GB single node ran out of memory because the Dataproc
+daemons leave too little for Spark, so we used the same 2 vCPUs with 16\,GB (n2-highmem-2): Spark has a
+fixed memory overhead per node that matters on small machines.
+Distribution itself is not the bottleneck: four cores on two machines (C2x2, 1955\,s) beat four cores
+on one machine (SN4, 2287\,s) by 15\%, although C2x2 must send shuffle data over the network, most likely because
+each worker brings its own memory and disk bandwidth. Fig.~\ref{fig:cluster} shows all four setups at
+all input sizes.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{figs/bench_cluster.pdf}
+\caption{Spark runtime on Dataproc vs.\ input size (median of 3 runs; shaded band: min--max).}
+\label{fig:cluster}
+\end{figure}
+
+\begin{table}[!t]
+\centering
+\caption{Spark on Dataproc, all users (median of 3 runs)}
+\label{tab:cluster}
+\begin{tabular}{@{}lrrr@{}}
+\toprule
+Cluster & Exec.\ cores & Time (s) & Speed-up \\
+\midrule
+1 node (n2-highmem-2) & 2 & 4048 & 1.0$\times$ \\
+1 node (n2-standard-4) & 4 & 2287 & 1.8$\times$ \\
+Master + 2 workers & 4 & 1955 & 2.1$\times$ \\
+Master + 3 workers & 6 & 1416 & 2.9$\times$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\emph{Tuning.} On the 3-worker cluster with 50\% of users (Table~\ref{tab:tuning}), fixing the number
+of shuffle partitions with AQE off was faster than the default AQE configuration, with 64 partitions
+best (29\% faster); 16 partitions were too few to keep all cores busy. Disabling the cache of the
+per-play table made the job 22\% slower, because every analysis then recomputes the shuffle.
+
+\begin{table}[!t]
+\centering
+\caption{Tuning on master + 3 workers, 50\% of users (median of 3)}
+\label{tab:tuning}
+\begin{tabular}{@{}lrr@{}}
+\toprule
+Setting & Time (s) & vs.\ default \\
+\midrule
+Default (AQE on, cache on) & 795 & -- \\
+AQE off, 64 partitions & 567 & $-29\%$ \\
+AQE off, 200 partitions & 591 & $-26\%$ \\
+AQE off, 16 partitions & 749 & $-6\%$ \\
+Cache off & 967 & $+22\%$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Spark vs.\ DuckDB on one cloud machine}
+\label{sec:duck}
+Table~\ref{tab:duck} runs DuckDB (4 threads) on the SN4 node. With an 8\,GB limit it is 5.5$\times$
+faster than Spark on 25\% of the users and 2.7$\times$ faster on 50\%, but at 50\% it already spills
+27\,GB. On all users it stopped after about 7\,min in every attempt, with both 8\,GB and 4\,GB limits,
+because its spill files filled the node's 32.6\,GB of free disk; with 4\,GB it failed already at 50\%.
+Spark finished all data on the same node in 2287\,s. As long as the data fits one machine, a vectorised
+single-node engine is faster; Spark's advantage is that its working set is split into partitions that
+can be spread over more machines.
+
+\begin{table}[!t]
+\centering
+\caption{DuckDB vs.\ Spark on one 4-vCPU, 16\,GB node (median of 3; 4\,GB rows: 1 run)}
+\label{tab:duck}
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{@{}lrrrr@{}}
+\toprule
+Users & DuckDB 8\,GB & Spill & DuckDB 4\,GB & Spark \\
+\midrule
+25\% & 132 s & 6.9 GB & 197 s & 720 s \\
+50\% & 464 s & 27.2 GB & disk full & 1246 s \\
+100\% & disk full & $>$32.6 GB & disk full & 2287 s \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Discussion and Limitations}
+All timings are wall-clock seconds of the core metrics, median of three runs; repeats usually
+differed by 2--10\%. The laptop and the cluster run different Spark versions (4.2.1 vs.\ 3.5.3) and
+different hardware, so we compare speed-ups within each environment, not absolute times across them.
+Discovery and replay rates describe recorded plays, not listening intent: radio and autoplay inflate
+discoveries, and scrobbling gaps (devices not connected) look like inactivity. Censoring rules reduce
+but cannot remove these biases; the stable replay rate across warm-up lengths suggests the replay
+result is robust. Countries are self-reported. On the systems side, the free-trial quota limited us to
+four machines with external IPs and 12 vCPUs, so we cannot show scaling to tens of nodes, and small clusters pay the full shuffle cost over
+the network. DuckDB remains the better choice for inputs that fit in memory.
+
+\section{Conclusion}
+About a quarter of all plays are discoveries, but only one in five discoveries is replayed within a week
+and half are never heard again; more exploration goes with less replay, both across listeners and
+across countries. These results are robust to incomplete histories. Computationally, the task is a
+global shuffle over 351M rows that conventional in-memory tools cannot load and that a strong
+single-machine engine handles only with heavy spilling; Spark's partitioned, single-shuffle design runs
+it 3.4$\times$ faster on the same laptop and scales out to a cluster with the same code.
+On Dataproc, going from one 2-vCPU node to three workers cut the full run from 67 to 24\,min
+(2.9$\times$), and partition tuning and caching changed runtime by 20--30\%. Where the data still fits
+one machine, a single-node engine such as DuckDB remains the faster and simpler choice; past that point,
+Spark is the tool that keeps working and keeps scaling.
+
+\vspace{2pt}
+\noindent\textbf{Task split.} Emircan: ingestion and data quality;
+Laith: Spark metrics, tests and analysis;
+Adam: cluster setup and benchmarks.
+
+\begin{thebibliography}{1}
+\bibitem{zenodo} E.~Zangerle, ``Culture-Aware Music Recommendation Dataset,'' Zenodo, 2019,
+doi: 10.5281/zenodo.3477842.
+\bibitem{tismir} E.~Zangerle, M.~Pichl, and M.~Schedl, ``User models for culture-aware music
+recommendation: Fusing acoustic and cultural cues,'' \emph{Trans. Int. Soc. Music Inf.
+Retrieval}, vol.~3, no.~1, pp.~1--16, 2020.
+\bibitem{spark} M.~Zaharia \emph{et al.}, ``Apache Spark: A unified engine for big data processing,''
+\emph{Commun. ACM}, vol.~59, no.~11, pp.~56--65, 2016.
+\bibitem{duckdb} M.~Raasveldt and H.~M\"uhleisen, ``DuckDB: An embeddable analytical database,'' in
+\emph{Proc. SIGMOD}, 2019, pp.~1981--1984.
+\end{thebibliography}
+
+\end{document}

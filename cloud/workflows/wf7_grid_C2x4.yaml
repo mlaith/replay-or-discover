@@ -1,0 +1,214 @@
+placement:
+  managedCluster:
+    clusterName: bda-c2x4
+    config:
+      gceClusterConfig:
+        zoneUri: europe-west1-b
+        internalIpOnly: false
+      masterConfig:
+        numInstances: 1
+        machineTypeUri: n2-standard-2
+        diskConfig:
+          bootDiskType: pd-balanced
+          bootDiskSizeGb: 60
+      softwareConfig:
+        imageVersion: 2.2-debian12
+        properties:
+          spark:spark.dynamicAllocation.enabled: 'false'
+          spark:spark.executor.instances: '2'
+          spark:spark.executor.cores: '4'
+          spark:spark.executor.memory: 9g
+          spark:spark.driver.memory: 3g
+          spark:spark.executor.processTreeMetrics.enabled: 'true'
+          spark:spark.sql.session.timeZone: UTC
+      workerConfig:
+        numInstances: 2
+        machineTypeUri: n2-standard-4
+        diskConfig:
+          bootDiskType: pd-balanced
+          bootDiskSizeGb: 60
+jobs:
+- stepId: spark-25-r1
+  pysparkJob:
+    mainPythonFileUri: gs://yzv411e-laith-2026-bda/code/spark_job.py
+    pythonFileUris:
+    - gs://yzv411e-laith-2026-bda/code/listening_spark.py
+    args:
+    - --input
+    - gs://yzv411e-laith-2026-bda/parquet/events
+    - --out
+    - gs://yzv411e-laith-2026-bda/results
+    - --cluster
+    - C2x4
+    - --tag
+    - C2x4_spark_25
+    - --rep
+    - '1'
+    - --frac-mod
+    - '4'
+    - --frac-keep
+    - '1'
+- stepId: spark-50-r1
+  pysparkJob:
+    mainPythonFileUri: gs://yzv411e-laith-2026-bda/code/spark_job.py
+    pythonFileUris:
+    - gs://yzv411e-laith-2026-bda/code/listening_spark.py
+    args:
+    - --input
+    - gs://yzv411e-laith-2026-bda/parquet/events
+    - --out
+    - gs://yzv411e-laith-2026-bda/results
+    - --cluster
+    - C2x4
+    - --tag
+    - C2x4_spark_50
+    - --rep
+    - '1'
+    - --frac-mod
+    - '2'
+    - --frac-keep
+    - '1'
+  prerequisiteStepIds:
+  - spark-25-r1
+- stepId: spark-100-r1
+  pysparkJob:
+    mainPythonFileUri: gs://yzv411e-laith-2026-bda/code/spark_job.py
+    pythonFileUris:
+    - gs://yzv411e-laith-2026-bda/code/listening_spark.py
+    args:
+    - --input
+    - gs://yzv411e-laith-2026-bda/parquet/events
+    - --out
+    - gs://yzv411e-laith-2026-bda/results
+    - --cluster
+    - C2x4
+    - --tag
+    - C2x4_spark_100
+    - --rep
+    - '1'
+  prerequisiteStepIds:
+  - spark-50-r1
+- stepId: spark-25-r2
+  pysparkJob:
+    mainPythonFileUri: gs://yzv411e-laith-2026-bda/code/spark_job.py
+    pythonFileUris:
+    - gs://yzv411e-laith-2026-bda/code/listening_spark.py
+    args:
+    - --input
+    - gs://yzv411e-laith-2026-bda/parquet/events
+    - --out
+    - gs://yzv411e-laith-2026-bda/results
+    - --cluster
+    - C2x4
+    - --tag
+    - C2x4_spark_25
+    - --rep
+    - '2'
+    - --frac-mod
+    - '4'
+    - --frac-keep
+    - '1'
+  prerequisiteStepIds:
+  - spark-100-r1
+- stepId: spark-50-r2
+  pysparkJob:
+    mainPythonFileUri: gs://yzv411e-laith-2026-bda/code/spark_job.py
+    pythonFileUris:
+    - gs://yzv411e-laith-2026-bda/code/listening_spark.py
+    args:
+    - --input
+    - gs://yzv411e-laith-2026-bda/parquet/events
+    - --out
+    - gs://yzv411e-laith-2026-bda/results
+    - --cluster
+    - C2x4
+    - --tag
+    - C2x4_spark_50
+    - --rep
+    - '2'
+    - --frac-mod
+    - '2'
+    - --frac-keep
+    - '1'
+  prerequisiteStepIds:
+  - spark-25-r2
+- stepId: spark-100-r2
+  pysparkJob:
+    mainPythonFileUri: gs://yzv411e-laith-2026-bda/code/spark_job.py
+    pythonFileUris:
+    - gs://yzv411e-laith-2026-bda/code/listening_spark.py
+    args:
+    - --input
+    - gs://yzv411e-laith-2026-bda/parquet/events
+    - --out
+    - gs://yzv411e-laith-2026-bda/results
+    - --cluster
+    - C2x4
+    - --tag
+    - C2x4_spark_100
+    - --rep
+    - '2'
+  prerequisiteStepIds:
+  - spark-50-r2
+- stepId: spark-25-r3
+  pysparkJob:
+    mainPythonFileUri: gs://yzv411e-laith-2026-bda/code/spark_job.py
+    pythonFileUris:
+    - gs://yzv411e-laith-2026-bda/code/listening_spark.py
+    args:
+    - --input
+    - gs://yzv411e-laith-2026-bda/parquet/events
+    - --out
+    - gs://yzv411e-laith-2026-bda/results
+    - --cluster
+    - C2x4
+    - --tag
+    - C2x4_spark_25
+    - --rep
+    - '3'
+    - --frac-mod
+    - '4'
+    - --frac-keep
+    - '1'
+  prerequisiteStepIds:
+  - spark-100-r2
+- stepId: spark-50-r3
+  pysparkJob:
+    mainPythonFileUri: gs://yzv411e-laith-2026-bda/code/spark_job.py
+    pythonFileUris:
+    - gs://yzv411e-laith-2026-bda/code/listening_spark.py
+    args:
+    - --input
+    - gs://yzv411e-laith-2026-bda/parquet/events
+    - --out
+    - gs://yzv411e-laith-2026-bda/results
+    - --cluster
+    - C2x4
+    - --tag
+    - C2x4_spark_50
+    - --rep
+    - '3'
+    - --frac-mod
+    - '2'
+    - --frac-keep
+    - '1'
+  prerequisiteStepIds:
+  - spark-25-r3
+- stepId: spark-100-r3
+  pysparkJob:
+    mainPythonFileUri: gs://yzv411e-laith-2026-bda/code/spark_job.py
+    pythonFileUris:
+    - gs://yzv411e-laith-2026-bda/code/listening_spark.py
+    args:
+    - --input
+    - gs://yzv411e-laith-2026-bda/parquet/events
+    - --out
+    - gs://yzv411e-laith-2026-bda/results
+    - --cluster
+    - C2x4
+    - --tag
+    - C2x4_spark_100
+    - --rep
+    - '3'
+  prerequisiteStepIds:
+  - spark-50-r3

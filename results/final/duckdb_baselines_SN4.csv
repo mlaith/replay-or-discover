@@ -1,0 +1,4 @@
+tag,pct,mem_limit,n,median_s,min_s,max_s,spread_pct,events,events_per_s_median,peak_rss_mb_max,peak_spill_mb_max,spark_same_machine_median_s,duckdb_speedup_vs_spark
+SN4_duck4g_25,25.0,4GB,1,197.3,197.3,197.3,0.0,86512134,438547,4819,12436,720.3,3.65
+SN4_duck8g_25,25.0,8GB,3,132.2,131.8,134.2,1.8,86512134,654304,8777,6937,720.3,5.45
+SN4_duck8g_50,50.0,8GB,3,464.2,456.3,466.5,2.2,175764548,378672,8904,27197,1245.8,2.68

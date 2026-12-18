@@ -31,8 +31,8 @@ REPS = (1, 2, 3)
 
 CLUSTERS = {
     #        workers, worker type,      master type,    exec cores, exec mem, n executors
-    "SN2":  (0, None,            "n2-standard-2", 2, "3g",    1),
-    "SN4":  (0, None,            "n2-standard-4", 4, "8g",    1),
+    "SN2":  (0, None,            "n2-highmem-2",  2, "3g",    1),   # n2-standard-2 (8 GB) driver was OOM-killed twice
+    "SN4":  (0, None,            "n2-standard-4", 4, "6g",    1),   # leave room for Dataproc daemons
     "C2x2": (2, "n2-standard-2", "n2-standard-2", 2, "3500m", 2),
     "C3x2": (3, "n2-standard-2", "n2-standard-2", 2, "3500m", 3),
     "C4x2": (4, "n2-standard-2", "n2-standard-2", 2, "3500m", 4),
@@ -48,7 +48,7 @@ def cluster_cfg(name):
         "spark:spark.executor.instances": str(nexe),
         "spark:spark.executor.cores": str(cores),
         "spark:spark.executor.memory": mem,
-        "spark:spark.driver.memory": "3g" if mtype != "n2-standard-2" or nw else "2g",
+        "spark:spark.driver.memory": "2g" if not nw else "3g",
         "spark:spark.executor.processTreeMetrics.enabled": "true",
         "spark:spark.sql.session.timeZone": "UTC",
     }
@@ -72,7 +72,8 @@ def spark_step(name, args, props=None):
 def duck_step(name, args):
     return {"pysparkJob": {"mainPythonFileUri": f"{CODE}/duckdb_job.py",
                            "pythonFileUris": [f"{CODE}/listening_duckdb.py"],
-                           "args": ["--parquet", PQ, "--users", USERS, "--out", OUT, "--cluster", name] + args}}
+                           "args": ["--parquet", PQ, "--users", USERS, "--out", OUT, "--cluster", name] + args,
+                           "properties": {"spark.driver.memory": "512m"}}}  # Spark only launches the script
 
 
 def core_grid(name, label="spark"):
@@ -125,14 +126,16 @@ duck = []
 for r in REPS:
     for mod, keep, pct in SIZES:
         sub = [] if mod == 1 else ["--frac-mod", str(mod), "--frac-keep", str(keep)]
-        duck.append((f"duck-{pct}-r{r}", duck_step("SN4", ["--tag", f"SN4_duck12g_{pct}", "--rep", str(r),
-                                                            "--threads", "4", "--mem", "12GB"] + sub)))
+        duck.append((f"duck-{pct}-r{r}", duck_step("SN4", ["--tag", f"SN4_duck8g_{pct}", "--rep", str(r),
+                                                            "--threads", "4", "--mem", "8GB"] + sub)))
 for mod, keep, pct in SIZES:
     sub = [] if mod == 1 else ["--frac-mod", str(mod), "--frac-keep", str(keep)]
     duck.append((f"duck4g-{pct}", duck_step("SN4", ["--tag", f"SN4_duck4g_{pct}", "--threads", "4", "--mem", "4GB"] + sub)))
-duck.append(("duck-analytics", duck_step("SN4", ["--tag", "SN4_duck_analytics", "--threads", "4", "--mem", "12GB",
+duck.append(("duck-analytics", duck_step("SN4", ["--tag", "SN4_duck_analytics", "--threads", "4", "--mem", "8GB",
                                                   "--analytics"])))
 write("wf4_grid_SN4.yaml", "SN4", core_grid("SN4") + duck)
+# 4b) DuckDB part alone (first wf4 try: 12 GB limit was OOM-killed on the 16 GB node next to Dataproc's services)
+write("wf4b_duck_SN4.yaml", "SN4", duck)
 # 5) smallest machine
 write("wf5_grid_SN2.yaml", "SN2", core_grid("SN2"))
 if a.paid:

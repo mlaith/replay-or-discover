@@ -1,0 +1,10 @@
+tag,cluster,fetch_seconds,targz_md5,targz_md5_expected,input_splits,ingest_seconds,rows,null_ts,ts_before_2005,ts_min,ts_max,users,duplicate_rows,users_columns,parquet_bytes,tsv_bytes,ts,where,chunk_mb,workers,start_gb,wall_s,mb,mb_per_s,rows_per_s,est_full_file_s,peak_rss_mb_per_worker,method,returncode,seconds,peak_rss_mb,total_ram_mb,result
+ingest,C3x2,471.1,0a7a8096933c6d58721791c9aae5752f,0a7a8096933c6d58721791c9aae5752f,104,434.1,351469333,0,1,36,1409615768,55143,0,"['user_id', 'country', 'age', 'gender', 'playcount', 'registered_unixtime']",6814765534,13860791375,1797249614,Dataproc C3x2 (Spark TSV->Parquet),,,,,,,,,,,,,,,
+,,,,,,,351469333,,,,,,,,,,,laptop WSL2,100,1,0.0,379.4,13219,34.8,926284,379,[693],,,,,,
+,,,,,,,351469333,,,,,,,,,,,laptop WSL2,400,1,0.0,354.8,13219,37.3,990644,355,[1594],,,,,,
+,,,,,,,351469333,,,,,,,,,,,laptop WSL2,1000,1,0.0,326.3,13219,40.5,1077191,326,[3465],,,,,,
+,,,,,,,351469333,,,,,,,,,,,laptop WSL2,400,2,0.0,150.8,13219,87.7,2331197,151,"[1542, 1543]",,,,,,
+,,,,,,,351469333,,,,,,,,,,,laptop WSL2,400,4,0.0,108.9,13219,121.3,3226208,109,"[1518, 1513, 1511, 1522]",,,,,,
+,,,,,,,351469333,,,,,,,,,,,laptop WSL2,400,8,0.0,95.9,13219,137.8,3664101,96,"[1509, 1488, 1481, 1511, 1484, 1496, 1507, 1505]",,,,,,
+,,,,,,,,,,,,,,,,,,laptop WSL2,,,,,,,,,,naive_pandas,-9,668.1,15295,15802,killed by OS (SIGKILL)
+,,,,,,,,,,,,,,,,,,laptop WSL2,,,,,,,,,,naive_pyarrow,-9,155.8,15294,15802,killed by OS (SIGKILL)

@@ -1,0 +1,8 @@
+{"chunk_mb": 100, "workers": 1, "start_gb": 0.0, "wall_s": 379.4, "mb": 13219, "rows": 351469333, "mb_per_s": 34.8, "rows_per_s": 926284, "est_full_file_s": 379, "peak_rss_mb_per_worker": [693]}
+{"chunk_mb": 400, "workers": 1, "start_gb": 0.0, "wall_s": 354.8, "mb": 13219, "rows": 351469333, "mb_per_s": 37.3, "rows_per_s": 990644, "est_full_file_s": 355, "peak_rss_mb_per_worker": [1594]}
+{"chunk_mb": 1000, "workers": 1, "start_gb": 0.0, "wall_s": 326.3, "mb": 13219, "rows": 351469333, "mb_per_s": 40.5, "rows_per_s": 1077191, "est_full_file_s": 326, "peak_rss_mb_per_worker": [3465]}
+{"chunk_mb": 400, "workers": 2, "start_gb": 0.0, "wall_s": 150.8, "mb": 13219, "rows": 351469333, "mb_per_s": 87.7, "rows_per_s": 2331197, "est_full_file_s": 151, "peak_rss_mb_per_worker": [1542, 1543]}
+{"chunk_mb": 400, "workers": 4, "start_gb": 0.0, "wall_s": 108.9, "mb": 13219, "rows": 351469333, "mb_per_s": 121.3, "rows_per_s": 3226208, "est_full_file_s": 109, "peak_rss_mb_per_worker": [1518, 1513, 1511, 1522]}
+{"chunk_mb": 400, "workers": 8, "start_gb": 0.0, "wall_s": 95.9, "mb": 13219, "rows": 351469333, "mb_per_s": 137.8, "rows_per_s": 3664101, "est_full_file_s": 96, "peak_rss_mb_per_worker": [1509, 1488, 1481, 1511, 1484, 1496, 1507, 1505]}
+{"method": "naive_pandas", "returncode": -9, "seconds": 668.1, "peak_rss_mb": 15295, "total_ram_mb": 15802, "result": "killed by OS (SIGKILL)"}
+{"method": "naive_pyarrow", "returncode": -9, "seconds": 155.8, "peak_rss_mb": 15294, "total_ram_mb": 15802, "result": "killed by OS (SIGKILL)"}

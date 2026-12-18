@@ -1,0 +1,206 @@
+WARNING: Using incubator modules: jdk.incubator.vector
+Using Spark's default log4j profile: org/apache/spark/log4j2-defaults.properties
+26/12/14 22:46:32 WARN Utils: Your hostname, rog, resolves to a loopback address: 127.0.1.1; using 10.255.255.254 instead (on interface lo)
+26/12/14 22:46:32 WARN Utils: Set SPARK_LOCAL_IP if you need to bind to another address
+26/12/14 22:46:34 WARN NativeCodeLoader: Unable to load native-hadoop library for your platform... using builtin-java classes where applicable
+Using Spark's default log4j profile: org/apache/spark/log4j2-defaults.properties
+26/12/14 22:46:41 INFO SparkContext: Running Spark version 4.2.1
+26/12/14 22:46:41 INFO SparkContext: OS info Linux, 6.18.58.1-microsoft-standard-WSL2, amd64
+26/12/14 22:46:41 INFO SparkContext: Java version 17.0.21.1+2
+26/12/14 22:46:41 WARN SparkConf: Note that spark.local.dir will be overridden by the value set by the cluster manager (via SPARK_LOCAL_DIRS in standalone/kubernetes and LOCAL_DIRS in YARN).
+26/12/14 22:46:41 INFO ResourceUtils: ==============================================================
+26/12/14 22:46:41 INFO ResourceUtils: No custom resources configured for spark.driver.
+26/12/14 22:46:41 INFO ResourceUtils: ==============================================================
+26/12/14 22:46:41 INFO SparkContext: Submitted application: spark_t16_100-r1
+26/12/14 22:46:41 INFO SecurityManager: Changing view acls to: mla
+26/12/14 22:46:41 INFO SecurityManager: Changing modify acls to: mla
+26/12/14 22:46:41 INFO SecurityManager: Changing view acls groups to: mla
+26/12/14 22:46:41 INFO SecurityManager: Changing modify acls groups to: mla
+26/12/14 22:46:41 INFO SecurityManager: SecurityManager: authentication disabled; ui acls disabled; users with view permissions: mla groups with view permissions: EMPTY; users with modify permissions: mla; groups with modify permissions: EMPTY; RPC SSL disabled
+26/12/14 22:46:42 INFO Utils: Successfully started service 'sparkDriver' on port 42561.
+26/12/14 22:46:42 INFO SparkEnv: Registering MapOutputTracker
+26/12/14 22:46:42 INFO SparkEnv: Registering BlockManagerMaster
+26/12/14 22:46:42 INFO BlockManagerMasterEndpoint: Using org.apache.spark.storage.DefaultTopologyMapper for getting topology information
+26/12/14 22:46:42 INFO BlockManagerMasterEndpoint: BlockManagerMasterEndpoint up
+26/12/14 22:46:42 INFO SparkEnv: Registering BlockManagerMasterHeartbeat
+26/12/14 22:46:42 INFO DiskBlockManager: Created local directory at /home/mla/spark_tmp/blockmgr-07ac350b-d739-4ea9-84f0-c6a2e5141821
+26/12/14 22:46:42 INFO SparkEnv: Registering OutputCommitCoordinator
+26/12/14 22:46:42 INFO JettyUtils: Start Jetty 0.0.0.0:4040 for SparkUI
+26/12/14 22:46:43 INFO Utils: Successfully started service 'SparkUI' on port 4040.
+26/12/14 22:46:43 INFO SparkContext: Added file file:///mnt/c/Users/henry/Desktop/uni4.1/Big%20Data/final_project/cloud/listening_spark.py at file:///mnt/c/Users/henry/Desktop/uni4.1/Big%20Data/final_project/cloud/listening_spark.py with timestamp 1797277601325
+26/12/14 22:46:43 INFO Utils: Copying /mnt/c/Users/henry/Desktop/uni4.1/Big Data/final_project/cloud/listening_spark.py to /home/mla/spark_tmp/spark-f8a9251a-2a28-4b41-ab9d-218b80175036/userFiles-3780875a-8238-4674-ac3c-97e593785288/listening_spark.py
+26/12/14 22:46:43 INFO ResourceProfile: Default ResourceProfile created, executor resources: Map(cores -> name: cores, amount: 1, script: , vendor: , memory -> name: memory, amount: 1024, script: , vendor: , offHeap -> name: offHeap, amount: 0, script: , vendor: ), task resources: Map(cpus -> name: cpus, amount: 1.0)
+26/12/14 22:46:43 INFO ResourceProfile: Limiting resource is cpu
+26/12/14 22:46:43 INFO ResourceProfileManager: Added ResourceProfile id: 0
+26/12/14 22:46:43 INFO SecurityManager: Changing view acls to: mla
+26/12/14 22:46:43 INFO SecurityManager: Changing modify acls to: mla
+26/12/14 22:46:43 INFO SecurityManager: Changing view acls groups to: mla
+26/12/14 22:46:43 INFO SecurityManager: Changing modify acls groups to: mla
+26/12/14 22:46:43 INFO SecurityManager: SecurityManager: authentication disabled; ui acls disabled; users with view permissions: mla groups with view permissions: EMPTY; users with modify permissions: mla; groups with modify permissions: EMPTY; RPC SSL disabled
+26/12/14 22:46:43 INFO Executor: Starting executor ID driver on host 10.255.255.254
+26/12/14 22:46:43 INFO Executor: Running Spark version 4.2.1
+26/12/14 22:46:43 INFO Executor: OS info Linux, 6.18.58.1-microsoft-standard-WSL2, amd64
+26/12/14 22:46:43 INFO Executor: Java version 17.0.21.1+2
+26/12/14 22:46:43 INFO Executor: Starting executor with user classpath (userClassPathFirst = false): ''
+26/12/14 22:46:43 INFO Executor: Created or updated repl class loader org.apache.spark.util.MutableURLClassLoader@3002e441 for default.
+26/12/14 22:46:43 INFO Executor: Fetching file:///mnt/c/Users/henry/Desktop/uni4.1/Big%20Data/final_project/cloud/listening_spark.py with timestamp 1797277601325
+26/12/14 22:46:43 INFO Utils: /mnt/c/Users/henry/Desktop/uni4.1/Big Data/final_project/cloud/listening_spark.py has been previously copied to /home/mla/spark_tmp/spark-f8a9251a-2a28-4b41-ab9d-218b80175036/userFiles-3780875a-8238-4674-ac3c-97e593785288/listening_spark.py
+26/12/14 22:46:43 INFO Utils: Successfully started service 'org.apache.spark.network.netty.NettyBlockTransferService' on port 42669.
+26/12/14 22:46:43 INFO NettyBlockTransferService: Server created on 10.255.255.254:42669
+26/12/14 22:46:43 INFO BlockManager: Using org.apache.spark.storage.RandomBlockReplicationPolicy for block replication policy
+26/12/14 22:46:43 INFO BlockManagerMaster: Registering BlockManager BlockManagerId(driver, 10.255.255.254, 42669, None)
+26/12/14 22:46:43 INFO BlockManagerMasterEndpoint: Registering block manager 10.255.255.254:42669 with 5.8 GiB RAM, BlockManagerId(driver, 10.255.255.254, 42669, None)
+26/12/14 22:46:43 INFO BlockManagerMaster: Registered BlockManager BlockManagerId(driver, 10.255.255.254, 42669, None)
+26/12/14 22:46:43 INFO BlockManager: Initialized BlockManager: BlockManagerId(driver, 10.255.255.254, 42669, None)
+26/12/14 22:46:49 INFO SharedState: Setting hive.metastore.warehouse.dir ('null') to the value of spark.sql.warehouse.dir.
+26/12/14 22:46:49 INFO SharedState: Warehouse path is 'file:/mnt/c/Users/henry/Desktop/uni4.1/Big%20Data/final_project/spark-warehouse'.
+26/12/14 22:52:57 WARN MemoryStore: Not enough space to cache rdd_36_21 in memory! (computed 30.3 MiB so far)
+26/12/14 22:52:57 WARN MemoryStore: Not enough space to cache rdd_36_22 in memory! (computed 30.3 MiB so far)
+26/12/14 22:52:57 WARN BlockManager: Persisting block rdd_36_21 to disk instead.
+26/12/14 22:52:57 WARN BlockManager: Persisting block rdd_36_22 to disk instead.
+26/12/14 22:53:02 WARN MemoryStore: Not enough space to cache rdd_36_27 in memory! (computed 47.3 MiB so far)
+26/12/14 22:53:02 WARN BlockManager: Persisting block rdd_36_27 to disk instead.
+26/12/14 22:53:02 WARN MemoryStore: Not enough space to cache rdd_36_28 in memory! (computed 47.3 MiB so far)
+26/12/14 22:53:02 WARN BlockManager: Persisting block rdd_36_28 to disk instead.
+26/12/14 22:53:03 WARN MemoryStore: Not enough space to cache rdd_36_19 in memory! (computed 47.4 MiB so far)
+26/12/14 22:53:03 WARN BlockManager: Persisting block rdd_36_19 to disk instead.
+26/12/14 22:53:20 WARN MemoryStore: Not enough space to cache rdd_36_18 in memory! (computed 111.1 MiB so far)
+26/12/14 22:53:20 WARN BlockManager: Persisting block rdd_36_18 to disk instead.
+26/12/14 22:53:20 WARN MemoryStore: Not enough space to cache rdd_36_30 in memory! (computed 110.3 MiB so far)
+26/12/14 22:53:20 WARN BlockManager: Persisting block rdd_36_30 to disk instead.
+26/12/14 22:53:20 WARN MemoryStore: Not enough space to cache rdd_36_29 in memory! (computed 110.8 MiB so far)
+26/12/14 22:53:20 WARN BlockManager: Persisting block rdd_36_29 to disk instead.
+26/12/14 22:53:20 WARN MemoryStore: Not enough space to cache rdd_36_20 in memory! (computed 111.0 MiB so far)
+26/12/14 22:53:20 WARN BlockManager: Persisting block rdd_36_20 to disk instead.
+26/12/14 22:54:38 WARN MemoryStore: Not enough space to cache rdd_36_37 in memory! (computed 72.3 MiB so far)
+26/12/14 22:54:38 WARN BlockManager: Persisting block rdd_36_37 to disk instead.
+26/12/14 22:54:38 WARN MemoryStore: Not enough space to cache rdd_36_40 in memory! (computed 72.7 MiB so far)
+26/12/14 22:54:38 WARN BlockManager: Persisting block rdd_36_40 to disk instead.
+26/12/14 22:54:38 WARN MemoryStore: Not enough space to cache rdd_36_36 in memory! (computed 72.2 MiB so far)
+26/12/14 22:54:38 WARN BlockManager: Persisting block rdd_36_36 to disk instead.
+26/12/14 22:54:44 WARN MemoryStore: Not enough space to cache rdd_36_45 in memory! (computed 72.5 MiB so far)
+26/12/14 22:54:44 WARN BlockManager: Persisting block rdd_36_45 to disk instead.
+26/12/14 22:54:44 WARN MemoryStore: Not enough space to cache rdd_36_33 in memory! (computed 110.9 MiB so far)
+26/12/14 22:54:44 WARN BlockManager: Persisting block rdd_36_33 to disk instead.
+26/12/14 22:54:44 WARN MemoryStore: Not enough space to cache rdd_36_47 in memory! (computed 72.6 MiB so far)
+26/12/14 22:54:44 WARN BlockManager: Persisting block rdd_36_47 to disk instead.
+26/12/14 22:54:44 WARN MemoryStore: Not enough space to cache rdd_36_42 in memory! (computed 72.6 MiB so far)
+26/12/14 22:54:44 WARN BlockManager: Persisting block rdd_36_42 to disk instead.
+26/12/14 22:54:49 WARN MemoryStore: Not enough space to cache rdd_36_39 in memory! (computed 110.9 MiB so far)
+26/12/14 22:54:49 WARN BlockManager: Persisting block rdd_36_39 to disk instead.
+26/12/14 22:55:09 WARN MemoryStore: Not enough space to cache rdd_36_42 in memory! (computed 111.0 MiB so far)
+26/12/14 22:56:05 WARN MemoryStore: Not enough space to cache rdd_36_59 in memory! (computed 47.4 MiB so far)
+26/12/14 22:56:05 WARN BlockManager: Persisting block rdd_36_59 to disk instead.
+26/12/14 22:56:05 WARN MemoryStore: Not enough space to cache rdd_36_61 in memory! (computed 47.3 MiB so far)
+26/12/14 22:56:05 WARN BlockManager: Persisting block rdd_36_61 to disk instead.
+26/12/14 22:56:10 WARN MemoryStore: Not enough space to cache rdd_36_49 in memory! (computed 72.1 MiB so far)
+26/12/14 22:56:10 WARN BlockManager: Persisting block rdd_36_49 to disk instead.
+26/12/14 22:56:17 WARN MemoryStore: Not enough space to cache rdd_36_58 in memory! (computed 72.4 MiB so far)
+26/12/14 22:56:17 WARN BlockManager: Persisting block rdd_36_58 to disk instead.
+26/12/14 22:56:17 WARN MemoryStore: Not enough space to cache rdd_36_55 in memory! (computed 72.5 MiB so far)
+26/12/14 22:56:17 WARN BlockManager: Persisting block rdd_36_55 to disk instead.
+26/12/14 22:56:20 WARN MemoryStore: Not enough space to cache rdd_36_51 in memory! (computed 110.8 MiB so far)
+26/12/14 22:56:20 WARN BlockManager: Persisting block rdd_36_51 to disk instead.
+26/12/14 22:56:21 WARN MemoryStore: Not enough space to cache rdd_36_50 in memory! (computed 110.9 MiB so far)
+26/12/14 22:56:21 WARN BlockManager: Persisting block rdd_36_50 to disk instead.
+26/12/14 22:56:21 WARN MemoryStore: Not enough space to cache rdd_36_52 in memory! (computed 110.2 MiB so far)
+26/12/14 22:56:21 WARN BlockManager: Persisting block rdd_36_52 to disk instead.
+26/12/14 22:56:21 WARN MemoryStore: Not enough space to cache rdd_36_53 in memory! (computed 110.8 MiB so far)
+26/12/14 22:56:21 WARN BlockManager: Persisting block rdd_36_53 to disk instead.
+26/12/14 22:56:35 WARN MemoryStore: Not enough space to cache rdd_36_6 in memory! (computed 30.2 MiB so far)
+26/12/14 22:56:35 WARN MemoryStore: Not enough space to cache rdd_36_7 in memory! (computed 47.3 MiB so far)
+26/12/14 22:56:35 WARN MemoryStore: Not enough space to cache rdd_36_9 in memory! (computed 47.3 MiB so far)
+26/12/14 22:56:35 WARN MemoryStore: Not enough space to cache rdd_36_5 in memory! (computed 30.2 MiB so far)
+26/12/14 22:56:35 WARN MemoryStore: Not enough space to cache rdd_36_8 in memory! (computed 47.3 MiB so far)
+26/12/14 22:56:35 WARN MemoryStore: Not enough space to cache rdd_36_13 in memory! (computed 30.3 MiB so far)
+26/12/14 22:56:35 WARN MemoryStore: Not enough space to cache rdd_36_14 in memory! (computed 47.4 MiB so far)
+26/12/14 22:56:35 WARN MemoryStore: Not enough space to cache rdd_36_1 in memory! (computed 47.3 MiB so far)
+26/12/14 22:56:35 WARN MemoryStore: Not enough space to cache rdd_36_11 in memory! (computed 47.3 MiB so far)
+26/12/14 22:56:35 WARN MemoryStore: Not enough space to cache rdd_36_4 in memory! (computed 47.4 MiB so far)
+26/12/14 22:56:35 WARN MemoryStore: Not enough space to cache rdd_36_0 in memory! (computed 47.3 MiB so far)
+26/12/14 22:56:35 WARN MemoryStore: Not enough space to cache rdd_36_3 in memory! (computed 47.3 MiB so far)
+26/12/14 22:56:35 WARN MemoryStore: Not enough space to cache rdd_36_15 in memory! (computed 47.3 MiB so far)
+26/12/14 22:56:35 WARN MemoryStore: Not enough space to cache rdd_36_12 in memory! (computed 47.4 MiB so far)
+26/12/14 22:56:36 WARN MemoryStore: Not enough space to cache rdd_36_2 in memory! (computed 110.6 MiB so far)
+26/12/14 22:56:54 WARN MemoryStore: Not enough space to cache rdd_36_25 in memory! (computed 110.1 MiB so far)
+26/12/14 22:56:54 WARN MemoryStore: Not enough space to cache rdd_36_27 in memory! (computed 110.6 MiB so far)
+26/12/14 22:56:55 WARN MemoryStore: Not enough space to cache rdd_36_31 in memory! (computed 17.4 MiB so far)
+26/12/14 22:56:55 WARN MemoryStore: Not enough space to cache rdd_36_28 in memory! (computed 30.2 MiB so far)
+26/12/14 22:56:56 WARN MemoryStore: Not enough space to cache rdd_36_29 in memory! (computed 47.3 MiB so far)
+26/12/14 22:56:59 WARN MemoryStore: Not enough space to cache rdd_36_30 in memory! (computed 110.3 MiB so far)
+26/12/14 22:57:13 WARN MemoryStore: Not enough space to cache rdd_36_39 in memory! (computed 72.5 MiB so far)
+26/12/14 22:57:13 WARN MemoryStore: Not enough space to cache rdd_36_46 in memory! (computed 110.8 MiB so far)
+26/12/14 22:57:13 WARN MemoryStore: Not enough space to cache rdd_36_40 in memory! (computed 72.7 MiB so far)
+26/12/14 22:57:26 WARN MemoryStore: Not enough space to cache rdd_36_48 in memory! (computed 111.0 MiB so far)
+26/12/14 22:57:49 WARN MemoryStore: Not enough space to cache rdd_36_14 in memory! (computed 111.2 MiB so far)
+26/12/14 22:57:49 WARN MemoryStore: Not enough space to cache rdd_36_13 in memory! (computed 72.5 MiB so far)
+26/12/14 22:57:49 WARN MemoryStore: Not enough space to cache rdd_36_4 in memory! (computed 110.9 MiB so far)
+26/12/14 22:57:49 WARN MemoryStore: Not enough space to cache rdd_36_9 in memory! (computed 72.4 MiB so far)
+26/12/14 22:57:49 WARN MemoryStore: Not enough space to cache rdd_36_12 in memory! (computed 72.8 MiB so far)
+26/12/14 22:57:49 WARN MemoryStore: Not enough space to cache rdd_36_8 in memory! (computed 110.9 MiB so far)
+26/12/14 22:57:49 WARN MemoryStore: Not enough space to cache rdd_36_2 in memory! (computed 110.6 MiB so far)
+26/12/14 22:57:49 WARN MemoryStore: Not enough space to cache rdd_36_7 in memory! (computed 110.6 MiB so far)
+26/12/14 22:57:49 WARN MemoryStore: Not enough space to cache rdd_36_1 in memory! (computed 72.5 MiB so far)
+26/12/14 22:57:49 WARN MemoryStore: Not enough space to cache rdd_36_15 in memory! (computed 110.9 MiB so far)
+26/12/14 22:57:49 WARN MemoryStore: Not enough space to cache rdd_36_0 in memory! (computed 110.8 MiB so far)
+26/12/14 22:57:49 WARN MemoryStore: Not enough space to cache rdd_36_6 in memory! (computed 110.8 MiB so far)
+26/12/14 22:57:49 WARN MemoryStore: Not enough space to cache rdd_36_11 in memory! (computed 111.0 MiB so far)
+26/12/14 22:57:52 WARN MemoryStore: Not enough space to cache rdd_36_17 in memory! (computed 110.6 MiB so far)
+26/12/14 22:57:52 WARN MemoryStore: Not enough space to cache rdd_36_19 in memory! (computed 111.0 MiB so far)
+26/12/14 22:57:52 WARN MemoryStore: Not enough space to cache rdd_36_20 in memory! (computed 111.0 MiB so far)
+26/12/14 22:57:52 WARN MemoryStore: Not enough space to cache rdd_36_29 in memory! (computed 72.4 MiB so far)
+26/12/14 22:57:52 WARN MemoryStore: Not enough space to cache rdd_36_30 in memory! (computed 72.1 MiB so far)
+26/12/14 22:57:52 WARN MemoryStore: Not enough space to cache rdd_36_31 in memory! (computed 72.3 MiB so far)
+26/12/14 22:57:52 WARN MemoryStore: Not enough space to cache rdd_36_25 in memory! (computed 110.1 MiB so far)
+26/12/14 22:57:52 WARN MemoryStore: Not enough space to cache rdd_36_22 in memory! (computed 111.0 MiB so far)
+26/12/14 22:57:52 WARN MemoryStore: Not enough space to cache rdd_36_27 in memory! (computed 110.6 MiB so far)
+26/12/14 22:57:52 WARN MemoryStore: Not enough space to cache rdd_36_28 in memory! (computed 110.5 MiB so far)
+26/12/14 22:57:59 WARN MemoryStore: Not enough space to cache rdd_36_4 in memory! (computed 30.3 MiB so far)
+26/12/14 22:57:59 WARN MemoryStore: Not enough space to cache rdd_36_15 in memory! (computed 30.2 MiB so far)
+26/12/14 22:57:59 WARN MemoryStore: Not enough space to cache rdd_36_6 in memory! (computed 30.2 MiB so far)
+26/12/14 22:57:59 WARN MemoryStore: Not enough space to cache rdd_36_0 in memory! (computed 30.3 MiB so far)
+26/12/14 22:57:59 WARN MemoryStore: Not enough space to cache rdd_36_12 in memory! (computed 30.3 MiB so far)
+26/12/14 22:57:59 WARN MemoryStore: Not enough space to cache rdd_36_11 in memory! (computed 30.2 MiB so far)
+26/12/14 22:58:00 WARN MemoryStore: Not enough space to cache rdd_36_2 in memory! (computed 47.3 MiB so far)
+26/12/14 22:58:00 WARN MemoryStore: Not enough space to cache rdd_36_8 in memory! (computed 47.3 MiB so far)
+26/12/14 22:58:00 WARN MemoryStore: Not enough space to cache rdd_36_1 in memory! (computed 47.3 MiB so far)
+26/12/14 22:58:00 WARN MemoryStore: Not enough space to cache rdd_36_13 in memory! (computed 72.5 MiB so far)
+26/12/14 22:58:00 WARN MemoryStore: Not enough space to cache rdd_36_9 in memory! (computed 72.4 MiB so far)
+26/12/14 22:58:00 WARN MemoryStore: Not enough space to cache rdd_36_14 in memory! (computed 72.7 MiB so far)
+26/12/14 22:58:00 WARN MemoryStore: Not enough space to cache rdd_36_7 in memory! (computed 72.3 MiB so far)
+26/12/14 22:58:03 WARN MemoryStore: Not enough space to cache rdd_36_30 in memory! (computed 30.3 MiB so far)
+26/12/14 22:58:03 WARN MemoryStore: Not enough space to cache rdd_36_29 in memory! (computed 47.3 MiB so far)
+26/12/14 22:58:03 WARN MemoryStore: Not enough space to cache rdd_36_21 in memory! (computed 72.2 MiB so far)
+26/12/14 22:58:03 WARN MemoryStore: Not enough space to cache rdd_36_23 in memory! (computed 72.7 MiB so far)
+26/12/14 22:58:03 WARN MemoryStore: Not enough space to cache rdd_36_22 in memory! (computed 111.0 MiB so far)
+26/12/14 22:58:03 WARN MemoryStore: Not enough space to cache rdd_36_20 in memory! (computed 111.0 MiB so far)
+26/12/14 22:58:04 WARN MemoryStore: Not enough space to cache rdd_36_25 in memory! (computed 110.1 MiB so far)
+26/12/14 22:58:04 WARN MemoryStore: Not enough space to cache rdd_36_28 in memory! (computed 110.5 MiB so far)
+26/12/14 22:58:04 WARN MemoryStore: Not enough space to cache rdd_36_27 in memory! (computed 110.6 MiB so far)
+26/12/14 22:58:04 WARN MemoryStore: Not enough space to cache rdd_36_31 in memory! (computed 110.8 MiB so far)
+26/12/14 22:58:04 WARN MemoryStore: Not enough space to cache rdd_36_32 in memory! (computed 30.2 MiB so far)
+26/12/14 22:58:08 WARN MemoryStore: Not enough space to cache rdd_36_11 in memory! (computed 30.2 MiB so far)
+26/12/14 22:58:08 WARN MemoryStore: Not enough space to cache rdd_36_13 in memory! (computed 30.3 MiB so far)
+26/12/14 22:58:08 WARN MemoryStore: Not enough space to cache rdd_36_1 in memory! (computed 72.5 MiB so far)
+26/12/14 22:58:08 WARN MemoryStore: Not enough space to cache rdd_36_6 in memory! (computed 47.3 MiB so far)
+26/12/14 22:58:08 WARN MemoryStore: Not enough space to cache rdd_36_14 in memory! (computed 8.8 MiB so far)
+26/12/14 22:58:08 WARN MemoryStore: Not enough space to cache rdd_36_12 in memory! (computed 47.4 MiB so far)
+26/12/14 22:58:09 WARN MemoryStore: Not enough space to cache rdd_36_2 in memory! (computed 110.6 MiB so far)
+26/12/14 22:58:09 WARN MemoryStore: Not enough space to cache rdd_36_9 in memory! (computed 72.4 MiB so far)
+26/12/14 22:58:09 WARN MemoryStore: Not enough space to cache rdd_36_7 in memory! (computed 72.3 MiB so far)
+26/12/14 22:58:09 WARN MemoryStore: Not enough space to cache rdd_36_8 in memory! (computed 110.9 MiB so far)
+26/12/14 22:58:09 WARN MemoryStore: Not enough space to cache rdd_36_15 in memory! (computed 72.5 MiB so far)
+26/12/14 22:58:13 WARN MemoryStore: Not enough space to cache rdd_36_27 in memory! (computed 30.3 MiB so far)
+26/12/14 22:58:13 WARN MemoryStore: Not enough space to cache rdd_36_25 in memory! (computed 47.1 MiB so far)
+26/12/14 22:58:13 WARN MemoryStore: Not enough space to cache rdd_36_24 in memory! (computed 47.3 MiB so far)
+26/12/14 22:58:13 WARN MemoryStore: Not enough space to cache rdd_36_21 in memory! (computed 110.7 MiB so far)
+26/12/14 22:58:13 WARN MemoryStore: Not enough space to cache rdd_36_23 in memory! (computed 47.3 MiB so far)
+26/12/14 22:58:13 WARN MemoryStore: Not enough space to cache rdd_36_28 in memory! (computed 47.3 MiB so far)
+26/12/14 22:58:13 WARN MemoryStore: Not enough space to cache rdd_36_30 in memory! (computed 30.3 MiB so far)
+26/12/14 22:58:13 WARN MemoryStore: Not enough space to cache rdd_36_29 in memory! (computed 72.4 MiB so far)
+26/12/14 22:58:14 WARN MemoryStore: Not enough space to cache rdd_36_31 in memory! (computed 110.8 MiB so far)
+26/12/14 22:58:16 WARN MemoryStore: Not enough space to cache rdd_36_37 in memory! (computed 72.3 MiB so far)
+26/12/14 22:58:16 WARN MemoryStore: Not enough space to cache rdd_36_38 in memory! (computed 111.2 MiB so far)
+26/12/14 22:58:16 WARN MemoryStore: Not enough space to cache rdd_36_40 in memory! (computed 111.1 MiB so far)
+26/12/14 22:58:16 WARN MemoryStore: Not enough space to cache rdd_36_46 in memory! (computed 47.4 MiB so far)
+{"tag": "spark_t16_100", "rep": 1, "cluster": "laptop16", "mode": "core", "cache": 1, "pct": 100.0, "events": 351469332, "users": 55143, "seconds": 692.91, "extra_seconds": null, "events_per_s": 507238, "discoveries": 82977789, "warm_plays": 331217004, "eligible": 82258480, "replayed7": 16826972, "conf": {"spark.sql.shuffle.partitions": "64", "spark.driver.memory": "10g"}, "spark_version": "4.2.1", "ts": 1797278305, "n_executors": 0, "max_exec_jvm_heap_mb": 0, "max_exec_rss_mb": 0, "sum_exec_rss_mb": 0, "driver_jvm_heap_mb": 9925, "shuffle_read_mb": 0, "shuffle_write_mb": 0, "gc_time_s": 0.0, "task_time_s": 0.0, "stages": 25, "spill_disk_mb": 17239}
