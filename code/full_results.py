@@ -15,13 +15,27 @@ ap.add_argument("--fig", default=None)
 a = ap.parse_args()
 
 
-def sp(name):  # Spark writes a folder with one part-*.csv
+def sp(name, required=True):  # Spark writes a folder with one part-*.csv
     f = glob.glob(f"{a.spark}/{name}/part-*.csv") or glob.glob(f"{a.spark}/{name}.csv")
+    if not f:
+        if required:
+            raise FileNotFoundError(f"missing required result table: {name}")
+        return None
     return pd.read_csv(f[0], keep_default_na=False, na_values=[""])  # "NA" = Namibia
 
 
-S = {k: sp(k) for k in ["monthly", "replay", "groups", "delay", "active", "artist", "warmup", "gaps",
-                        "per_user", "group_quantiles"]}
+REQUIRED = ["monthly", "replay", "groups", "group_quantiles"]
+S = {k: sp(k, required=k in REQUIRED) for k in ["monthly", "replay", "groups", "delay", "active", "artist", "warmup", "gaps",
+                                                "per_user", "group_quantiles"]}
+for name, frame in S.items():
+    if frame is None:
+        continue
+    if frame.duplicated().any():
+        raise ValueError(f"duplicate rows in result table: {name}")
+    key = {"monthly": ["month"], "groups": ["activity_group" if "activity_group" in frame else "group"],
+           "group_quantiles": ["q"], "replay": []}.get(name)
+    if key and frame.duplicated(key).any():
+        raise ValueError(f"non-unique result keys in {name}: {key}")
 pu = S["per_user"]
 pu_c = pu.dropna(subset=["country"])
 S["country"] = (pu_c.groupby("country").agg(users=("user_id", "count"), plays=("plays", "sum"),
@@ -29,10 +43,12 @@ S["country"] = (pu_c.groupby("country").agg(users=("user_id", "count"), plays=("
                 .reset_index())
 
 # ---------------- headline numbers ----------------
-m, r, g = S["monthly"], S["replay"].iloc[0], S["groups"].set_index("group")
+m, r = S["monthly"], S["replay"].iloc[0]
+group_column = "activity_group" if "activity_group" in S["groups"].columns else "group"
+g = S["groups"].set_index(group_column)
 d = S["delay"].set_index("bucket")["count"]; act = S["active"].set_index("active7")
 art = S["artist"].set_index("new_artist"); w = S["warmup"].iloc[0]; gp = S["gaps"]
-pct = lambda x, y: round(100 * x / y, 2)
+pct = lambda x, y: round(100 * x / y, 2) if y else None
 cty = S["country"][S["country"].users >= 50].assign(rate=lambda x: 100 * x.discoveries / x.plays).sort_values("rate")
 mm = m[(m.users >= 100)].copy()
 mm = mm.iloc[:-1] if len(mm) else mm  # drop the partial final month
@@ -69,19 +85,27 @@ print(json.dumps(summ, indent=1, default=str))
 # ---------------- Spark vs DuckDB ----------------
 if a.duck:
     D = {os.path.basename(f)[:-4]: pd.read_csv(f, keep_default_na=False, na_values=[""]) for f in glob.glob(f"{a.duck}/*.csv")}
-    keys = dict(monthly=["month"], replay=[], delay=["bucket"], active=["active7"], artist=["new_artist"],
-                country=["country"])
+    keys = dict(monthly=["month"], replay=[], groups=["activity_group"], group_quantiles=["q"],
+                delay=["bucket"], active=["active7"], artist=["new_artist"], country=["country"])
     lines, ok_all = [], True
     for k, key in keys.items():
+        if S.get(k) is None or k not in D:
+            lines.append(f"{k:15s} not comparable (missing from {'Spark' if S.get(k) is None else 'DuckDB'})")
+            ok_all = False
+            continue
         s, dd = S[k].copy(), D[k].copy()
+        if k == "groups" and "activity_group" not in dd and "group" in dd:
+            dd = dd.rename(columns={"group": "activity_group"})
         cols = [c for c in s.columns if c in dd.columns]
+        if set(s.columns) != set(dd.columns):
+            lines.append(f"{k:15s} schema differs spark={sorted(s.columns)} duckdb={sorted(dd.columns)}")
+            ok_all = False
+            continue
         if key:
             s, dd = s[cols].sort_values(key).reset_index(drop=True), dd[cols].sort_values(key).reset_index(drop=True)
         else:
             s, dd = s[cols], dd[cols]
-        num = [c for c in cols if c not in key]
-        same = len(s) == len(dd) and (not key or (s[key].astype(str).values == dd[key].astype(str).values).all()) \
-            and np.array_equal(s[num].to_numpy(dtype="int64"), dd[num].to_numpy(dtype="int64"))
+        same = len(s) == len(dd) and s.equals(dd)
         ok_all &= bool(same)
         lines.append(f"{k:8s} rows spark={len(s):4d} duckdb={len(dd):4d}  identical={same}")
     lines.append(f"ALL IDENTICAL: {ok_all}")

@@ -1,0 +1,96 @@
+dagTimeout: 86400s
+placement:
+  managedCluster:
+    clusterName: bda-sn4
+    config:
+      gceClusterConfig:
+        zoneUri: europe-west1-b
+        internalIpOnly: false
+      masterConfig:
+        numInstances: 1
+        machineTypeUri: n2-standard-4
+        diskConfig:
+          bootDiskType: pd-balanced
+          bootDiskSizeGb: 150
+      softwareConfig:
+        imageVersion: 2.2-debian12
+        properties:
+          spark:spark.dynamicAllocation.enabled: 'false'
+          spark:spark.executor.instances: '1'
+          spark:spark.executor.cores: '4'
+          spark:spark.executor.memory: 6g
+          spark:spark.executor.memoryOverhead: 1024m
+          spark:spark.driver.memory: 2g
+          spark:spark.driver.memoryOverhead: 512m
+          spark:spark.executor.processTreeMetrics.enabled: 'true'
+          spark:spark.sql.session.timeZone: UTC
+          dataproc:dataproc.allow.zero.workers: 'true'
+jobs:
+- stepId: duck-25-r1
+  pysparkJob:
+    mainPythonFileUri: gs://projet-replay-or-discover-bda/code/duckdb_job.py
+    pythonFileUris:
+    - gs://projet-replay-or-discover-bda/code/listening_duckdb.py
+    args:
+    - --parquet
+    - gs://projet-replay-or-discover-bda/preuploaded/events
+    - --users
+    - gs://projet-replay-or-discover-bda/preuploaded/users
+    - --out
+    - gs://projet-replay-or-discover-bda/results_new/campaign2
+    - --cluster
+    - SN4
+    - --run-kind
+    - cold
+    - --campaign
+    - campaign2
+    - --dataset-version
+    - local-events-34-parquet-zstd
+    - --tag
+    - SN4_duck8g_25
+    - --rep
+    - '1'
+    - --threads
+    - '4'
+    - --mem
+    - 8GB
+    - --frac-mod
+    - '4'
+    - --frac-keep
+    - '1'
+    properties:
+      spark.driver.memory: 512m
+- stepId: duck4g-25
+  pysparkJob:
+    mainPythonFileUri: gs://projet-replay-or-discover-bda/code/duckdb_job.py
+    pythonFileUris:
+    - gs://projet-replay-or-discover-bda/code/listening_duckdb.py
+    args:
+    - --parquet
+    - gs://projet-replay-or-discover-bda/preuploaded/events
+    - --users
+    - gs://projet-replay-or-discover-bda/preuploaded/users
+    - --out
+    - gs://projet-replay-or-discover-bda/results_new/campaign2
+    - --cluster
+    - SN4
+    - --run-kind
+    - cold
+    - --campaign
+    - campaign2
+    - --dataset-version
+    - local-events-34-parquet-zstd
+    - --tag
+    - SN4_duck4g_25
+    - --threads
+    - '4'
+    - --mem
+    - 4GB
+    - --frac-mod
+    - '4'
+    - --frac-keep
+    - '1'
+    properties:
+      spark.driver.memory: 512m
+  prerequisiteStepIds:
+  - duck-25-r1

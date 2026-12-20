@@ -1,0 +1,80 @@
+dagTimeout: 86400s
+placement:
+  managedCluster:
+    clusterName: bda-c3x2
+    config:
+      gceClusterConfig:
+        zoneUri: europe-west1-b
+        internalIpOnly: false
+      masterConfig:
+        numInstances: 1
+        machineTypeUri: n2-standard-2
+        diskConfig:
+          bootDiskType: pd-balanced
+          bootDiskSizeGb: 50
+      softwareConfig:
+        imageVersion: 2.2-debian12
+        properties:
+          spark:spark.dynamicAllocation.enabled: 'false'
+          spark:spark.executor.instances: '3'
+          spark:spark.executor.cores: '2'
+          spark:spark.executor.memory: 3500m
+          spark:spark.executor.memoryOverhead: 768m
+          spark:spark.driver.memory: 3g
+          spark:spark.driver.memoryOverhead: 768m
+          spark:spark.executor.processTreeMetrics.enabled: 'true'
+          spark:spark.sql.session.timeZone: UTC
+      workerConfig:
+        numInstances: 3
+        machineTypeUri: n2-standard-2
+        diskConfig:
+          bootDiskType: pd-balanced
+          bootDiskSizeGb: 50
+jobs:
+- stepId: validate-preuploaded
+  pysparkJob:
+    mainPythonFileUri: gs://projet-replay-or-discover-bda/code/validate_dataset.py
+    pythonFileUris:
+    - gs://projet-replay-or-discover-bda/code/listening_spark.py
+    args:
+    - --events
+    - gs://projet-replay-or-discover-bda/preuploaded/events
+    - --users
+    - gs://projet-replay-or-discover-bda/preuploaded/users
+    - --out
+    - gs://projet-replay-or-discover-bda/results_new/campaign2
+    - --campaign
+    - campaign2
+    - --dataset-version
+    - local-events-34-parquet-zstd
+    - --expected-files
+    - '34'
+    - --strict-reference
+- stepId: analytics-full
+  pysparkJob:
+    mainPythonFileUri: gs://projet-replay-or-discover-bda/code/spark_job.py
+    pythonFileUris:
+    - gs://projet-replay-or-discover-bda/code/listening_spark.py
+    args:
+    - --input
+    - gs://projet-replay-or-discover-bda/preuploaded/events
+    - --out
+    - gs://projet-replay-or-discover-bda/results_new/campaign2
+    - --cluster
+    - C3x2
+    - --run-kind
+    - cold
+    - --campaign
+    - campaign2
+    - --dataset-version
+    - local-events-34-parquet-zstd
+    - --users
+    - gs://projet-replay-or-discover-bda/preuploaded/users
+    - --tag
+    - C3x2_analytics
+    - --mode
+    - analytics
+    - --frac-mod
+    - '0'
+  prerequisiteStepIds:
+  - validate-preuploaded

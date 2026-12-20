@@ -75,6 +75,11 @@ def test_duckdb():
     L.prepare(con, "toy")
     c = L.core(con); x = L.extras(con, country_source="cty")
     check(c["monthly"], c["replay"], x["delay"], x["active"], x["artist"])
+    assert c["quantiles"] == [4, 4, 11]
+    groups = c["groups"].set_index("activity_group")
+    assert (int(groups.loc["Q1", "plays"]), int(groups.loc["Q1", "discoveries"])) == (3, 2)
+    assert (int(groups.loc["Q3", "plays"]), int(groups.loc["Q3", "discoveries"])) == (9, 4)
+    assert "Q4" not in groups.index  # 11 is exactly Q3's upper boundary.
     cty = x["country"].set_index("country")
     assert int(cty.loc["TR", "discoveries"]) == 4 and int(cty.loc["DE", "eligible"]) == 1
     assert int(con.execute("select count(*) from ev where dsf >= 0").fetchone()[0]) == 15
@@ -93,10 +98,14 @@ def test_spark(spark):
     ev = spark.createDataFrame(pd.DataFrame(ROWS, columns=COLS))
     e, users = L.prepare(ev)
     e = e.cache()
-    c, _ = L.core(e, users)
+    c, q = L.core(e, users)
     x = L.extras(e, users, country=spark.createDataFrame(COUNTRY))
     check(c["monthly"].toPandas(), c["replay"].toPandas(), x["delay"].toPandas(),
           x["active"].toPandas(), x["artist"].toPandas())
+    assert q == [4, 4, 11]
+    groups = c["groups"].toPandas().set_index("activity_group")
+    assert (int(groups.loc["Q1", "plays"]), int(groups.loc["Q1", "discoveries"])) == (3, 2)
+    assert (int(groups.loc["Q3", "plays"]), int(groups.loc["Q3", "discoveries"])) == (9, 4)
     w = x["warmup"].toPandas().iloc[0]
     assert (int(w.plays_w0), int(w.disc_w0), int(w.plays_w30), int(w.disc_w30)) == (15, 8, 12, 6)
     assert (int(w.elig_w30), int(w.rep_w30)) == (4, 2)
@@ -104,3 +113,38 @@ def test_spark(spark):
     assert int(g.loc[1, "max_gap_days"]) == 40 and int(g.loc[2, "max_gap_days"]) == 35
     pu = x["per_user"].toPandas().set_index("user_id")
     assert pu.loc[1, "country"] == "TR" and int(pu.loc[1, "discoveries"]) == 4
+
+
+def test_replay_boundaries_duckdb():
+    import listening_duckdb as L
+    con = L.connect(threads=1, mem="1GB")
+    rows = [(1, 1, 1, 10, t(0, 10)),
+            (1, 1, 1, 11, t(30, 10)), (1, 1, 1, 11, t(37, 10)),
+            (1, 1, 1, 12, t(30, 11)), (1, 1, 1, 12, t(37, 11) + 1),
+            (1, 1, 1, 13, t(30, 12)), (1, 1, 1, 13, t(30, 12, 30)),
+            (1, 1, 1, 14, t(30, 13)), (1, 1, 1, 14, t(30, 13, 30) + 1),
+            (1, 1, 1, 15, t(40, 13))]
+    con.register("boundary_toy", pd.DataFrame(rows, columns=COLS))
+    L.prepare(con, "boundary_toy")
+    r = L.core(con)["replay"].iloc[0]
+    assert int(r.eligible) == 4
+    assert int(r.replayed7) == 3  # exact 7d, exact 30m and 30m+1s are within 7d.
+    assert int(r.replayed7_30m) == 2  # exact 30m excluded; 30m+1s included.
+
+
+def test_no_eligible_replay_duckdb():
+    import listening_duckdb as L
+    con = L.connect(threads=1, mem="1GB")
+    con.register("no_eligible_toy", pd.DataFrame(ROWS, columns=COLS))
+    L.prepare(con, "no_eligible_toy")
+    r = L.core(con, warmup=1000)["replay"].iloc[0]
+    assert (int(r.eligible), int(r.replayed7), int(r.replayed7_30m)) == (0, 0, 0)
+
+
+def test_no_eligible_replay_spark(spark):
+    import listening_spark as L
+    ev = spark.createDataFrame(pd.DataFrame(ROWS, columns=COLS))
+    e, users = L.prepare(ev)
+    c, _ = L.core(e, users, warmup=1000)
+    r = c["replay"].toPandas().iloc[0]
+    assert (int(r.eligible), int(r.replayed7), int(r.replayed7_30m)) == (0, 0, 0)

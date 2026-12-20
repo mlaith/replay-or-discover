@@ -13,10 +13,12 @@ ap.add_argument("--out", required=True)
 ap.add_argument("--cluster", default="?")
 ap.add_argument("--files", type=int, default=64)
 ap.add_argument("--skip-fetch", action="store_true")
+ap.add_argument("--dataset-version", default="zenodo-events-64-parquet")
+ap.add_argument("--campaign", default="campaign2")
 a = ap.parse_args()
 Z = "https://zenodo.org/records/3477842/files"
 B = a.bucket.rstrip("/")
-rec = dict(tag="ingest", cluster=a.cluster)
+rec = dict(tag="ingest", cluster=a.cluster, campaign=a.campaign, dataset_version=a.dataset_version)
 
 if not a.skip_fetch:
     t = time.time()
@@ -29,6 +31,9 @@ if not a.skip_fetch:
     rec["fetch_seconds"] = round(time.time() - t, 1)
     rec["targz_md5"] = open("/tmp/events.md5").read().split()[0]
     rec["targz_md5_expected"] = "0a7a8096933c6d58721791c9aae5752f"
+    rec["targz_md5_valid"] = rec["targz_md5"] == rec["targz_md5_expected"]
+    if not rec["targz_md5_valid"]:
+        raise RuntimeError(f"Zenodo archive MD5 mismatch: {rec['targz_md5']} != {rec['targz_md5_expected']}")
 
 spark = SparkSession.builder.appName("ingest").getOrCreate()
 sc = spark.sparkContext
@@ -41,6 +46,23 @@ df.repartition(a.files).write.mode("overwrite").parquet(f"{B}/parquet/events")
 rec["ingest_seconds"] = round(time.time() - t, 1)
 
 p = spark.read.parquet(f"{B}/parquet/events")
+def spark_conf(key, default=None):
+    try:
+        return spark.conf.get(key, default)
+    except Exception:
+        return default
+
+rec["parquet_layout"] = {
+    "strategy": f"Spark DataFrame.repartition({a.files}) without a partition column",
+    "requested_files": a.files,
+    "observed_files": p.select(F.input_file_name().alias("file")).distinct().count(),
+    "schema": p.schema.simpleString(),
+    "compression_codec": spark_conf("spark.sql.parquet.compression.codec", "snappy"),
+    "parquet_block_size": sc._jsc.hadoopConfiguration().get("parquet.block.size", "134217728"),
+    "parquet_page_size": sc._jsc.hadoopConfiguration().get("parquet.page.size", "1048576"),
+    "max_records_per_file": spark_conf("spark.sql.files.maxRecordsPerFile", "0"),
+    "row_groups_and_encodings": "not exposed by Spark DataFrame API; inspect copied files with code/inspect_parquet.py",
+}
 s = p.agg(F.count("*").alias("rows"), F.sum(F.col("timestamp").isNull().cast("int")).alias("null_ts"),
           F.sum((F.col("timestamp") < 1104537600).cast("int")).alias("ts_before_2005"),
           F.min("timestamp").alias("ts_min"), F.max("timestamp").alias("ts_max"),

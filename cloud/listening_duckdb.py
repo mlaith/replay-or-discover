@@ -1,10 +1,27 @@
 """Replay or Discover? -- the same metrics in DuckDB SQL (single-node baseline + cross-check).
-Definitions identical to listening_spark.py."""
+Definitions identical to listening_spark.py.
+
+The activity quartiles use the same exact nearest-rank definition as Spark;
+they are deliberately not engine-specific approximate quantiles.
+"""
+import math
+
 import duckdb
 
 DAY = 86400
 WEEK = 7 * DAY
 TS_MIN, TS_MAX = 1104537600, 1420070400
+
+
+def activity_quantiles(con):
+    values = [int(row[0]) for row in con.execute(
+        "SELECT u_events FROM users ORDER BY u_events"
+    ).fetchall()]
+    if not values:
+        return [0, 0, 0]
+    n = len(values)
+    return [values[max(0, min(n - 1, math.ceil(p * n) - 1))]
+            for p in (0.25, 0.5, 0.75)]
 
 
 def connect(threads=1, mem="4GB", temp_dir=None):
@@ -43,10 +60,43 @@ def core(con, warmup=30):
       FROM ev WHERE dsf >= {warmup} GROUP BY 1 ORDER BY 1""").df()
     replay = con.execute(f"""
       SELECT count(*) AS eligible,
-             sum(CASE WHEN next_ts - timestamp <= {WEEK} THEN 1 ELSE 0 END) AS replayed7,
-             sum(CASE WHEN next_ts - timestamp <= {WEEK} AND next_ts - timestamp > 1800 THEN 1 ELSE 0 END) AS replayed7_30m
+             coalesce(sum(CASE WHEN next_ts - timestamp <= {WEEK} THEN 1 ELSE 0 END), 0) AS replayed7,
+             coalesce(sum(CASE WHEN next_ts - timestamp <= {WEEK} AND next_ts - timestamp > 1800 THEN 1 ELSE 0 END), 0) AS replayed7_30m
       FROM ev WHERE rn = 1 AND dsf >= {warmup} AND u_last >= timestamp + {WEEK}""").df()
-    return dict(monthly=monthly, replay=replay)
+    q = activity_quantiles(con)
+    con.execute(f"""
+      CREATE OR REPLACE TEMP TABLE user_groups AS
+      SELECT user_id,
+             CASE WHEN u_events <= {q[0]} THEN 'Q1'
+                  WHEN u_events <= {q[1]} THEN 'Q2'
+                  WHEN u_events <= {q[2]} THEN 'Q3'
+                  ELSE 'Q4' END AS activity_group
+      FROM users
+    """)
+    groups = con.execute(f"""
+      WITH warm AS (
+        SELECT e.*, g.activity_group
+        FROM ev e JOIN user_groups g USING (user_id)
+        WHERE e.dsf >= {warmup}
+      ),
+      gp AS (
+        SELECT activity_group, count(*) AS plays,
+               sum((rn=1)::BIGINT) AS discoveries,
+               count(DISTINCT user_id) AS users
+        FROM warm GROUP BY 1
+      ),
+      gr AS (
+        SELECT g.activity_group, count(*) AS eligible,
+               sum(CASE WHEN e.next_ts - e.timestamp <= {WEEK} THEN 1 ELSE 0 END) AS replayed7
+        FROM ev e JOIN user_groups g USING (user_id)
+        WHERE e.rn = 1 AND e.dsf >= {warmup} AND e.u_last >= e.timestamp + {WEEK}
+        GROUP BY 1
+      )
+      SELECT gp.activity_group, gp.plays, gp.discoveries, gp.users,
+             gr.eligible, gr.replayed7
+      FROM gp LEFT JOIN gr USING (activity_group) ORDER BY gp.activity_group
+    """).df()
+    return dict(monthly=monthly, replay=replay, groups=groups, quantiles=q)
 
 
 def extras(con, warmup=30, country_source=None):

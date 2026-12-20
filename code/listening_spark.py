@@ -14,6 +14,8 @@ discoveries after which the user was active (>=1 play) on at least one of the ne
 
 One shuffle on (user_id, track_id) serves both de-duplication and the window function.
 """
+import math
+
 from pyspark.sql import SparkSession, functions as F, Window
 
 DAY = 86400
@@ -67,6 +69,22 @@ def discoveries(ev, warmup=30):
               .withColumn("replay7_30m", F.coalesce((gap <= WEEK) & (gap > 1800), F.lit(False)).cast("int")))
 
 
+def activity_quantiles(users):
+    """Return exact nearest-rank quartiles, shared semantically with DuckDB.
+
+    The user table is small (one row per user), so collecting only this one
+    integer column avoids the approximation used by the historical benchmark.
+    The explicit nearest-rank definition makes the group boundaries
+    reproducible across engines.
+    """
+    values = [int(r[0]) for r in users.select("u_events").orderBy("u_events").collect()]
+    if not values:
+        return [0, 0, 0]
+    n = len(values)
+    return [values[max(0, min(n - 1, math.ceil(p * n) - 1))]
+            for p in (0.25, 0.5, 0.75)]
+
+
 def core(ev, users, warmup=30):
     """The benchmarked workload: monthly rates, replay summary, activity-group rates."""
     warm = ev.filter(F.col("dsf") >= warmup)
@@ -75,15 +93,15 @@ def core(ev, users, warmup=30):
                         F.countDistinct("user_id").alias("users"))
                    .orderBy("month"))
     elig = discoveries(ev, warmup).filter("followup_ok")
-    replay = elig.agg(F.count("*").alias("eligible"), F.sum("replay7").alias("replayed7"),
-                      F.sum("replay7_30m").alias("replayed7_30m"))
-    q = users.approxQuantile("u_events", [0.25, 0.5, 0.75], 0.001)
+    replay = elig.agg(F.count("*").alias("eligible"), F.coalesce(F.sum("replay7"), F.lit(0)).alias("replayed7"),
+                      F.coalesce(F.sum("replay7_30m"), F.lit(0)).alias("replayed7_30m"))
+    q = activity_quantiles(users)
     grp = (F.when(F.col("u_events") <= q[0], "Q1").when(F.col("u_events") <= q[1], "Q2")
             .when(F.col("u_events") <= q[2], "Q3").otherwise("Q4"))
-    g_plays = warm.groupBy(grp.alias("group")).agg(F.count("*").alias("plays"), F.sum("is_disc").alias("discoveries"),
+    g_plays = warm.groupBy(grp.alias("activity_group")).agg(F.count("*").alias("plays"), F.sum("is_disc").alias("discoveries"),
                                                    F.countDistinct("user_id").alias("users"))
-    g_rep = elig.groupBy(grp.alias("group")).agg(F.count("*").alias("eligible"), F.sum("replay7").alias("replayed7"))
-    groups = g_plays.join(g_rep, "group", "left").orderBy("group")
+    g_rep = elig.groupBy(grp.alias("activity_group")).agg(F.count("*").alias("eligible"), F.sum("replay7").alias("replayed7"))
+    groups = g_plays.join(g_rep, "activity_group", "left").orderBy("activity_group")
     return dict(monthly=monthly, replay=replay, groups=groups), q
 
 

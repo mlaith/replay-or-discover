@@ -1,0 +1,59 @@
+dagTimeout: 86400s
+placement:
+  managedCluster:
+    clusterName: bda-c2x2
+    config:
+      gceClusterConfig:
+        zoneUri: europe-west1-b
+        internalIpOnly: false
+      masterConfig:
+        numInstances: 1
+        machineTypeUri: n2-standard-2
+        diskConfig:
+          bootDiskType: pd-balanced
+          bootDiskSizeGb: 50
+      softwareConfig:
+        imageVersion: 2.2-debian12
+        properties:
+          spark:spark.dynamicAllocation.enabled: 'false'
+          spark:spark.executor.instances: '2'
+          spark:spark.executor.cores: '2'
+          spark:spark.executor.memory: 3500m
+          spark:spark.executor.memoryOverhead: 768m
+          spark:spark.driver.memory: 3g
+          spark:spark.driver.memoryOverhead: 768m
+          spark:spark.executor.processTreeMetrics.enabled: 'true'
+          spark:spark.sql.session.timeZone: UTC
+      workerConfig:
+        numInstances: 2
+        machineTypeUri: n2-standard-2
+        diskConfig:
+          bootDiskType: pd-balanced
+          bootDiskSizeGb: 50
+jobs:
+- stepId: spark-25-r1
+  pysparkJob:
+    mainPythonFileUri: gs://projet-replay-or-discover-bda/code/spark_job.py
+    pythonFileUris:
+    - gs://projet-replay-or-discover-bda/code/listening_spark.py
+    args:
+    - --input
+    - gs://projet-replay-or-discover-bda/preuploaded/events
+    - --out
+    - gs://projet-replay-or-discover-bda/results_new/campaign2
+    - --cluster
+    - C2x2
+    - --run-kind
+    - cold
+    - --campaign
+    - campaign2
+    - --dataset-version
+    - local-events-34-parquet-zstd
+    - --tag
+    - C2x2_spark_25
+    - --rep
+    - '1'
+    - --frac-mod
+    - '4'
+    - --frac-keep
+    - '1'

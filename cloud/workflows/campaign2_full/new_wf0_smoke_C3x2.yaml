@@ -1,0 +1,95 @@
+dagTimeout: 1800s
+placement:
+  managedCluster:
+    clusterName: bda-c3x2
+    config:
+      gceClusterConfig:
+        zoneUri: europe-west1-b
+        internalIpOnly: false
+      masterConfig:
+        numInstances: 1
+        machineTypeUri: n2-standard-2
+        diskConfig:
+          bootDiskType: pd-balanced
+          bootDiskSizeGb: 50
+      softwareConfig:
+        imageVersion: 2.2-debian12
+        properties:
+          spark:spark.dynamicAllocation.enabled: 'false'
+          spark:spark.executor.instances: '3'
+          spark:spark.executor.cores: '2'
+          spark:spark.executor.memory: 3500m
+          spark:spark.executor.memoryOverhead: 768m
+          spark:spark.driver.memory: 3g
+          spark:spark.driver.memoryOverhead: 768m
+          spark:spark.executor.processTreeMetrics.enabled: 'true'
+          spark:spark.sql.session.timeZone: UTC
+      workerConfig:
+        numInstances: 3
+        machineTypeUri: n2-standard-2
+        diskConfig:
+          bootDiskType: pd-balanced
+          bootDiskSizeGb: 50
+jobs:
+- stepId: spark-smoke
+  pysparkJob:
+    mainPythonFileUri: gs://projet-replay-or-discover-bda/code/spark_job.py
+    pythonFileUris:
+    - gs://projet-replay-or-discover-bda/code/listening_spark.py
+    args:
+    - --input
+    - gs://projet-replay-or-discover-bda/preuploaded/events
+    - --out
+    - gs://projet-replay-or-discover-bda/results_new/campaign2
+    - --cluster
+    - C3x2
+    - --run-kind
+    - cold
+    - --campaign
+    - campaign2
+    - --dataset-version
+    - local-events-34-parquet-zstd
+    - --tag
+    - C3x2_smoke_spark
+    - --rep
+    - '1'
+    - --frac-mod
+    - '100'
+    - --frac-keep
+    - '1'
+- stepId: duck-smoke
+  pysparkJob:
+    mainPythonFileUri: gs://projet-replay-or-discover-bda/code/duckdb_job.py
+    pythonFileUris:
+    - gs://projet-replay-or-discover-bda/code/listening_duckdb.py
+    args:
+    - --parquet
+    - gs://projet-replay-or-discover-bda/preuploaded/events
+    - --users
+    - gs://projet-replay-or-discover-bda/preuploaded/users
+    - --out
+    - gs://projet-replay-or-discover-bda/results_new/campaign2
+    - --cluster
+    - C3x2
+    - --run-kind
+    - cold
+    - --campaign
+    - campaign2
+    - --dataset-version
+    - local-events-34-parquet-zstd
+    - --tag
+    - C3x2_smoke_duck
+    - --rep
+    - '1'
+    - --threads
+    - '2'
+    - --mem
+    - 4GB
+    - --frac-mod
+    - '100'
+    - --frac-keep
+    - '1'
+    properties:
+      spark.driver.memory: 512m
+  prerequisiteStepIds:
+  - spark-smoke
