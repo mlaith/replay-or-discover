@@ -54,12 +54,15 @@ try:
     raw_events = events.count()
     clean_events = clean.count()
     users_rows = users.count()
+    users_distinct = users.select("user_id").distinct().count()
+    user_duplicate_rows = users_rows - users_distinct
     stats = clean.agg(F.countDistinct("user_id").alias("clean_users"), F.min("timestamp").alias("ts_min"),
                       F.max("timestamp").alias("ts_max")).collect()[0]
     active_count = active_users.count()
     observed = {"raw_events": raw_events, "clean_events": int(clean_events),
                 "clean_users": int(stats.clean_users), "warm_plays": None,
-                "users_total_rows": users_rows, "users_distinct": users.select("user_id").distinct().count(),
+                "users_total_rows": users_rows, "users_distinct": users_distinct,
+                "user_duplicate_rows": user_duplicate_rows,
                 "active_users": active_count, "active_users_missing_from_users": missing_users,
                 "active_user_coverage": (0.0 if active_count == 0 else round(1 - missing_users / active_count, 12)),
                 "files": events.select(F.input_file_name().alias("file")).distinct().count(),
@@ -68,8 +71,9 @@ try:
     rec.update(observed, event_schema=events.schema.simpleString(), user_schema=users.schema.simpleString())
     if any(int(value or 0) for value in null_counts.values()) or any(int(value or 0) for value in user_null_counts.values()):
         raise ValueError(f"null values found: events={null_counts}, users={user_null_counts}")
-    if int(duplicate_rows) or missing_users:
-        raise ValueError(f"duplicate_rows={duplicate_rows}, active users missing from users={missing_users}")
+    if int(duplicate_rows) or missing_users or user_duplicate_rows:
+        raise ValueError(f"duplicate_rows={duplicate_rows}, active users missing from users={missing_users}, "
+                         f"duplicate user_id rows={user_duplicate_rows}")
     if a.expected_files is not None and observed["files"] != a.expected_files:
         raise ValueError(f"expected {a.expected_files} event files, got {observed['files']}")
 
@@ -83,7 +87,7 @@ try:
     rec.update(reference)
     if a.strict_reference:
         expected = {"raw_events": 351469333, "clean_events": 351469332, "clean_users": 55143,
-                    "users_total_rows": 55190, "users_distinct": 55143, "files": a.expected_files or 34,
+                    "users_total_rows": 55190, "users_distinct": 55190, "files": a.expected_files or 34,
                     "duplicate_rows": 0, "events": 331217004, "discoveries": 82977789,
                     "eligible": 82258480, "replayed7": 16826972}
         for key, value in expected.items():
